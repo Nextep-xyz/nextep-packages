@@ -24,7 +24,7 @@ describe('higiene de excepciones (descubrimiento por disco)', () => {
   });
 
   it('marcas en el codigo y entradas del archivo coinciden, y ninguna esta vencida', () => {
-    const sources = discover(['packages/*/src/**/*.ts', 'governance/**/*.ts', 'scripts/**/*.sh'], { min: 20, ignore: ['**/test/**', '**/*.spec.ts', '**/fixtures/**'] });
+    const sources = discover(['packages/*/*/src/**/*.ts', 'governance/**/*.ts', 'scripts/**/*.sh'], { min: 20, ignore: ['**/test/**', '**/*.spec.ts', '**/fixtures/**'] });
     const marks = sources.flatMap((f) => scanMarks(f, fs.readFileSync(path.join(REPO_ROOT, f), 'utf8')));
     const entries = parseExceptionsDoc(fs.readFileSync(path.join(REPO_ROOT, EXCEPTIONS_FILE), 'utf8'), EXCEPTIONS_FILE);
     expect(checkExceptions(entries, marks, new Date(), EXCEPTIONS_FILE)).toEqual([]);

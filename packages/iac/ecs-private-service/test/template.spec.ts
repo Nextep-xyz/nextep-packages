@@ -222,7 +222,7 @@ describe('L6: migracion sin solape (excepcion declarada)', () => {
   it('la excepcion A1 esta declarada DOS veces: marca en el codigo (comando y despliegue) y entrada con caducidad', () => {
     const src = fs.readFileSync(path.join(PKG_ROOT, 'src', 'private-ecs-service.ts'), 'utf8');
     expect(src.match(/nextep-exception: EXC-ECS-MIGRATE-ON-START/g)?.length).toBeGreaterThanOrEqual(2);
-    const entries = parseExceptionsDoc(fs.readFileSync(path.join(PKG_ROOT, '..', '..', 'docs', 'exceptions.yml'), 'utf8'));
+    const entries = parseExceptionsDoc(fs.readFileSync(path.join(PKG_ROOT, '..', '..', '..', 'docs', 'exceptions.yml'), 'utf8'));
     const entry = entries.find((e) => e.id === 'EXC-ECS-MIGRATE-ON-START');
     expect(entry).toMatchObject({ guard: 'L6', expires: '2026-12-31' });
   });

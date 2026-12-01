@@ -30,7 +30,7 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  packages/cdk-guardrails:
+  packages/iac/cdk-guardrails:
     devDependencies:
       '@types/node':
         specifier: 22.20.5
@@ -45,7 +45,7 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/ecs-private-service:
+  packages/iac/ecs-private-service:
     devDependencies:
       '@types/node':
         specifier: 22.20.5
@@ -60,7 +60,7 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/gates:
+  packages/tooling/gates:
     dependencies:
       fast-glob:
         specifier: 3.3.3

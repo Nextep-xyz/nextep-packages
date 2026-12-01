@@ -4,14 +4,14 @@ import * as os from 'os';
 import * as path from 'path';
 import { spawnSync } from 'child_process';
 import { discover, REPO_ROOT } from '@governance/gates/_discovery';
-import { binPaths, checkLicenseFiles, checkPackageShape, checkUniqueNames, LICENSE_SHA256, PackageFacts, PackageManifest } from '@governance/lib/packages-shape';
+import { binPaths, checkDomainLayout, checkLicenseFiles, checkPackageShape, checkUniqueNames, DOMAINS, LICENSE_SHA256, PackageFacts, PackageManifest } from '@governance/lib/packages-shape';
 import { checkPublishConfig, checkTarballContents, checkTarballLayout } from '@governance/lib/guardrails-package';
 
-// Forma de TODO paquete de packages/* (descubierto por disco: un paquete nuevo queda sujeto con solo aparecer) y contenido de su tarball real.
+// Forma de TODO paquete de packages/<dominio>/<paquete> (descubierto por disco: un paquete nuevo queda sujeto con solo aparecer) y contenido de su tarball real.
 // Un gate que no encuentra paquetes no prueba nada: el minimo es 2 (@nextep/cdk-guardrails y @nextep/gates).
 
 const GOOD: PackageFacts = {
-  dir: 'packages/demo',
+  dir: 'packages/iac/demo',
   hasReadme: true,
   hasBuildConfig: true,
   manifest: {
@@ -49,22 +49,22 @@ describe('forma de un paquete (unit): cada guard en rojo nombrando el archivo', 
     ['dependencia flotante', { dependencies: { yaml: '^2.0.0' } }, /version flotante/],
   ])('%s', (_n, over, expected) => {
     const out = checkPackageShape(withManifest(over as Partial<PackageManifest>)).join('\n');
-    expect(out).toMatch(/packages\/demo\/package\.json/);
+    expect(out).toMatch(/packages\/iac\/demo\/package\.json/);
     expect(out).toMatch(expected);
   });
 
   it('sin README o sin tsconfig.build.json: falla nombrando el archivo', () => {
-    expect(checkPackageShape({ ...GOOD, hasReadme: false }).join('\n')).toMatch(/packages\/demo\/README\.md: falta/);
-    expect(checkPackageShape({ ...GOOD, hasBuildConfig: false }).join('\n')).toMatch(/packages\/demo\/tsconfig\.build\.json: falta/);
+    expect(checkPackageShape({ ...GOOD, hasReadme: false }).join('\n')).toMatch(/packages\/iac\/demo\/README\.md: falta/);
+    expect(checkPackageShape({ ...GOOD, hasBuildConfig: false }).join('\n')).toMatch(/packages\/iac\/demo\/tsconfig\.build\.json: falta/);
   });
 
   it('dos paquetes con el mismo nombre', () => {
-    expect(checkUniqueNames([GOOD, { ...GOOD, dir: 'packages/copia' }]).join('\n')).toMatch(/packages\/copia\/package\.json: el nombre @nextep\/demo ya lo usa packages\/demo/);
+    expect(checkUniqueNames([GOOD, { ...GOOD, dir: 'packages/iac/copia' }]).join('\n')).toMatch(/packages\/iac\/copia\/package\.json: el nombre @nextep\/demo ya lo usa packages\/iac\/demo/);
   });
 
   describe('LICENSE y NOTICE (checkLicenseFiles)', () => {
     const NOTICE = 'x\nCopyright 2026 Titular\n';
-    const PKG = { dir: 'packages/demo', licenseSha: LICENSE_SHA256 as string | undefined, notice: NOTICE as string | undefined };
+    const PKG = { dir: 'packages/iac/demo', licenseSha: LICENSE_SHA256 as string | undefined, notice: NOTICE as string | undefined };
     const ok = { rootLicenseSha: LICENSE_SHA256 as string | undefined, rootNotice: NOTICE as string | undefined, packages: [PKG] };
 
     it('una configuracion correcta pasa', () => {
@@ -76,12 +76,36 @@ describe('forma de un paquete (unit): cada guard en rojo nombrando el archivo', 
       ['LICENSE editado en la raiz', { ...ok, rootLicenseSha: 'abc' }, /LICENSE: no es el texto canonico de Apache-2\.0/],
       ['sin NOTICE en la raiz', { ...ok, rootNotice: undefined }, /^NOTICE: falta en la raiz/],
       ['NOTICE sin copyright', { ...ok, rootNotice: 'nada' }, /NOTICE: debe llevar una linea "Copyright/],
-      ['el paquete no lleva LICENSE', { ...ok, packages: [{ ...PKG, licenseSha: undefined }] }, /packages\/demo\/LICENSE: falta/],
-      ['el LICENSE del paquete difiere', { ...ok, packages: [{ ...PKG, licenseSha: 'otro' }] }, /packages\/demo\/LICENSE: difiere/],
-      ['el paquete no lleva NOTICE', { ...ok, packages: [{ ...PKG, notice: undefined }] }, /packages\/demo\/NOTICE: falta/],
-      ['el NOTICE del paquete difiere', { ...ok, packages: [{ ...PKG, notice: 'otro' }] }, /packages\/demo\/NOTICE: difiere/],
+      ['el paquete no lleva LICENSE', { ...ok, packages: [{ ...PKG, licenseSha: undefined }] }, /packages\/iac\/demo\/LICENSE: falta/],
+      ['el LICENSE del paquete difiere', { ...ok, packages: [{ ...PKG, licenseSha: 'otro' }] }, /packages\/iac\/demo\/LICENSE: difiere/],
+      ['el paquete no lleva NOTICE', { ...ok, packages: [{ ...PKG, notice: undefined }] }, /packages\/iac\/demo\/NOTICE: falta/],
+      ['el NOTICE del paquete difiere', { ...ok, packages: [{ ...PKG, notice: 'otro' }] }, /packages\/iac\/demo\/NOTICE: difiere/],
     ])('%s', (_n, facts, expected) => {
       expect(checkLicenseFiles(facts).join('\n')).toMatch(expected);
+    });
+  });
+
+  describe('dominios (checkDomainLayout)', () => {
+    const ok = {
+      entries: DOMAINS.map((name) => ({ name, isDir: true })),
+      domainsWithReadme: [...DOMAINS] as string[],
+      packageDirs: ['packages/iac/demo', 'packages/back/otro'],
+    };
+
+    it('una estructura correcta pasa', () => {
+      expect(checkDomainLayout(ok)).toEqual([]);
+    });
+
+    it.each([
+      ['un paquete suelto en packages/ (forma plana antigua)', { ...ok, entries: [...ok.entries, { name: 'demo', isDir: true }], packageDirs: ['packages/demo'] }, /packages\/demo: no es un dominio declarado/],
+      ['un paquete a una profundidad equivocada', { ...ok, packageDirs: ['packages/iac/sub/demo'] }, /packages\/iac\/sub\/demo: un paquete debe vivir en packages\/<dominio>\/<paquete>/],
+      ['un paquete en un dominio no declarado', { ...ok, packageDirs: ['packages/otro/demo'] }, /packages\/otro\/demo: un paquete debe vivir en packages\/<dominio>\/<paquete>/],
+      ['un archivo suelto en packages/', { ...ok, entries: [...ok.entries, { name: 'notas.md', isDir: false }] }, /packages\/notas\.md: los archivos sueltos no van/],
+      ['un dominio en disco sin declarar', { ...ok, entries: [...ok.entries, { name: 'nuevo', isDir: true }] }, /packages\/nuevo: no es un dominio declarado/],
+      ['un dominio declarado sin carpeta (entrada obsoleta)', { ...ok, entries: ok.entries.filter((e) => e.name !== 'mobile') }, /packages\/mobile: dominio declarado en DOMAINS sin carpeta en disco/],
+      ['un dominio sin README', { ...ok, domainsWithReadme: ok.domainsWithReadme.filter((d) => d !== 'front') }, /packages\/front\/README\.md: falta/],
+    ])('%s', (_n, facts, expected) => {
+      expect(checkDomainLayout(facts).join('\n')).toMatch(expected);
     });
   });
 
@@ -94,7 +118,7 @@ describe('forma de un paquete (unit): cada guard en rojo nombrando el archivo', 
 
 // --- Los gates: recorren el disco -------------------------------------------------------------------------------------------
 
-const manifests = discover(['packages/*/package.json'], { min: 2 });
+const manifests = discover(['packages/*/*/package.json'], { min: 2 });
 const facts: PackageFacts[] = manifests.map((rel) => {
   const dir = path.posix.dirname(rel);
   return {
@@ -103,6 +127,15 @@ const facts: PackageFacts[] = manifests.map((rel) => {
     hasReadme: fs.existsSync(path.join(REPO_ROOT, dir, 'README.md')),
     hasBuildConfig: fs.existsSync(path.join(REPO_ROOT, dir, 'tsconfig.build.json')),
   };
+});
+
+describe('dominios de packages/ (descubrimiento por disco)', () => {
+  it('cada paquete vive en packages/<dominio>/<paquete>, la lista DOMAINS coincide con el disco y cada dominio tiene README', () => {
+    const entries = fs.readdirSync(path.join(REPO_ROOT, 'packages'), { withFileTypes: true }).map((e) => ({ name: e.name, isDir: e.isDirectory() }));
+    // Un paquete plano (packages/<x>/) aparece en `entries` como un directorio que no es dominio, y el gate lo nombra.
+    const domainsWithReadme = DOMAINS.filter((d) => fs.existsSync(path.join(REPO_ROOT, 'packages', d, 'README.md')));
+    expect(checkDomainLayout({ entries, domainsWithReadme, packageDirs: facts.map((f) => f.dir) })).toEqual([]);
+  });
 });
 
 describe('forma de los paquetes (descubrimiento por disco)', () => {

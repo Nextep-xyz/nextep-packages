@@ -1,4 +1,4 @@
-// Logica pura del gate de forma de los paquetes (spec nextep-packages, guards G-PKG-*): lo que TODO paquete de packages/* debe cumplir.
+// Logica pura del gate de forma de los paquetes (spec nextep-packages, guards G-PKG-*): lo que TODO paquete de packages/<dominio>/<paquete> debe cumplir.
 // El gate (governance/gates/packages-shape.spec.ts) descubre los paquetes por disco y arma las entradas; aqui solo se juzga.
 
 export interface PackageManifest {
@@ -30,7 +30,7 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 const FLOATING = /^(\^|~|\*|latest|next|>|<)/;
 
 export interface PackageFacts {
-  /** Ruta del directorio, relativa a la raiz (p. ej. `packages/gates`). */
+  /** Ruta del directorio, relativa a la raiz (p. ej. `packages/tooling/gates`). */
   dir: string;
   manifest: PackageManifest;
   hasReadme: boolean;
@@ -115,6 +115,45 @@ export function checkUniqueNames(all: PackageFacts[]): string[] {
     const prev = seen.get(n);
     if (prev) out.push(`${p.dir}/package.json: el nombre ${n} ya lo usa ${prev}`);
     else seen.set(n, p.dir);
+  }
+  return out;
+}
+
+// --- Dominios: packages/<dominio>/<paquete> -----------------------------------------------------------------------------------------
+
+/**
+ * Dominios de `packages/`. Un paquete vive SIEMPRE en `packages/<dominio>/<paquete>`, nunca suelto en `packages/`. La lista se declara aqui y
+ * en el disco (un directorio `packages/<dominio>/` con su README): el gate falla si divergen en cualquier sentido (dominio en disco sin
+ * declarar, dominio declarado sin carpeta, carpeta sin README). Un dominio nuevo se agrega en esta lista Y con su carpeta, en el mismo PR.
+ */
+export const DOMAINS = ['back', 'front', 'mobile', 'iac', 'whitelabel', 'tooling'] as const;
+
+export interface DomainFacts {
+  /** Entradas directas de `packages/` (por disco). */
+  entries: { name: string; isDir: boolean }[];
+  /** Dominios (nombres de carpeta) que tienen `packages/<dominio>/README.md`. */
+  domainsWithReadme: string[];
+  /** Rutas de los paquetes descubiertos por disco (`packages/<x>/<y>` o, si alguien lo dejo plano, `packages/<y>`), relativas a la raiz. */
+  packageDirs: string[];
+}
+
+export function checkDomainLayout(f: DomainFacts, domains: readonly string[] = DOMAINS): string[] {
+  const out: string[] = [];
+  const known = new Set(domains);
+  const onDisk = new Set(f.entries.filter((e) => e.isDir).map((e) => e.name));
+  for (const e of f.entries) {
+    if (!e.isDir) out.push(`packages/${e.name}: los archivos sueltos no van en packages/ (solo carpetas de dominio: ${domains.join(', ')})`);
+    else if (!known.has(e.name)) out.push(`packages/${e.name}: no es un dominio declarado (${domains.join(', ')}); un paquete va en packages/<dominio>/${e.name}, o el dominio se agrega a DOMAINS con su README`);
+  }
+  for (const d of domains) {
+    if (!onDisk.has(d)) out.push(`packages/${d}: dominio declarado en DOMAINS sin carpeta en disco (entrada obsoleta)`);
+    else if (!f.domainsWithReadme.includes(d)) out.push(`packages/${d}/README.md: falta (cada dominio dice que admite y que no)`);
+  }
+  for (const dir of f.packageDirs) {
+    const parts = dir.split('/');
+    if (parts.length !== 3 || parts[0] !== 'packages' || !known.has(parts[1] ?? '')) {
+      out.push(`${dir}: un paquete debe vivir en packages/<dominio>/<paquete> con dominio en {${domains.join(', ')}}`);
+    }
   }
   return out;
 }

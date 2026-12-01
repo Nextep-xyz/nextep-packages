@@ -4,7 +4,7 @@ import { discover, discoverDirs, REPO_ROOT } from '@governance/gates/_discovery'
 import { checkWorkflowCallers, WorkflowFile } from '@governance/lib/workflow-callers';
 
 // GR14 — los workflows son CALLERS de los reusables de la plataforma, fijados por tag EXACTO, con disparadores y permisos minimos, y cada
-// paquete de packages/* tiene exactamente un caller de release. Descubre por disco: un workflow o un paquete nuevo queda sujeto con solo aparecer.
+// paquete de packages/<dominio>/<paquete> tiene exactamente un caller de release. Descubre por disco: un workflow o un paquete nuevo queda sujeto con solo aparecer.
 // Spec: docs/specs/nextep-packages/SPEC.md §3 (GR14).
 
 const PLATFORM = 'example-org/nextep-platform-workflows/.github/workflows';
@@ -34,11 +34,11 @@ jobs:
 ${over.perms ?? '      contents: write'}
     uses: ${PLATFORM}/lego-package-release.yml@${over.ref ?? 'v1.5.1'}
     with:
-      package-dir: ${over.dir ?? `packages/${pkg}`}
+      package-dir: ${over.dir ?? `packages/iac/${pkg}`}
       tag-prefix: ${over.prefix ?? `${pkg}-v`}
 `,
 });
-const PKGS = ['alpha', 'beta'];
+const PKGS = ['packages/iac/alpha', 'packages/iac/beta'];
 const GOOD = (): WorkflowFile[] => [CI(), REL('alpha'), REL('beta')];
 const run = (files: WorkflowFile[], pkgs = PKGS): string => checkWorkflowCallers(files, pkgs).findings.join('\n');
 
@@ -123,21 +123,27 @@ describe('GR14 callers de la plataforma (unit): cada guard en rojo nombrando arc
     expect(run([...GOOD(), { path: '.github/workflows/rota.yml', text: 'name: [sin cerrar\njobs: {' }])).toMatch(/rota\.yml:\d+: YAML invalido/);
   });
 
-  describe('completitud: cada paquete de packages/* tiene exactamente un caller de release', () => {
+  describe('completitud: cada paquete de packages/<dominio>/<paquete> tiene exactamente un caller de release', () => {
     it('un paquete nuevo sin caller falla el build, nombrando el paquete', () => {
-      expect(run(GOOD(), [...PKGS, 'gamma'])).toMatch(/^packages\/gamma: sin caller de release/m);
+      expect(run(GOOD(), [...PKGS, 'packages/back/gamma'])).toMatch(/^packages\/back\/gamma: sin caller de release/m);
     });
     it('dos callers para el mismo paquete', () => {
-      expect(run([...GOOD(), REL('alpha', { file: '.github/workflows/release-alpha-bis.yml' })])).toMatch(/^packages\/alpha: 2 callers de release/m);
+      expect(run([...GOOD(), REL('alpha', { file: '.github/workflows/release-alpha-bis.yml' })])).toMatch(/^packages\/iac\/alpha: 2 callers de release/m);
     });
     it('tag-prefix que no es <dir>-v', () => {
       expect(run([CI(), REL('alpha', { prefix: 'a-v' }), REL('beta')])).toMatch(/release-alpha\.yml:\d+: .* debe declarar `tag-prefix: alpha-v` \(recibido: a-v\)/);
     });
     it('package-dir hacia un paquete inexistente (caller obsoleto)', () => {
-      expect(run([...GOOD(), REL('zeta')])).toMatch(/release-zeta\.yml:\d+: .* apunta a packages\/zeta, que no existe en disco/);
+      expect(run([...GOOD(), REL('zeta')])).toMatch(/release-zeta\.yml:\d+: .* apunta a packages\/iac\/zeta, que no existe en disco/);
     });
     it('package-dir con forma inesperada', () => {
-      expect(run([CI(), REL('alpha', { dir: '.' }), REL('beta')])).toMatch(/release-alpha\.yml:\d+: .* debe declarar `package-dir: packages\/<dir>`/);
+      expect(run([CI(), REL('alpha', { dir: '.' }), REL('beta')])).toMatch(/release-alpha\.yml:\d+: .* debe declarar `package-dir: packages\/<dominio>\/<paquete>`/);
+    });
+    it('package-dir con la forma plana antigua packages/<dir> (sin dominio)', () => {
+      expect(run([CI(), REL('alpha', { dir: 'packages/alpha' }), REL('beta')])).toMatch(/release-alpha\.yml:\d+: .* debe declarar `package-dir: packages\/<dominio>\/<paquete>` \(recibido: packages\/alpha\)/);
+    });
+    it('el tag-prefix no lleva el dominio: mover un paquete de dominio no cambia sus tags', () => {
+      expect(run([CI(), REL('alpha', { prefix: 'iac-alpha-v' }), REL('beta')])).toMatch(/debe declarar `tag-prefix: alpha-v` \(recibido: iac-alpha-v\)/);
     });
   });
 });
@@ -146,7 +152,7 @@ describe('GR14 callers de la plataforma (descubrimiento por disco)', () => {
   it('los workflows reales del repo cumplen GR14', () => {
     const paths = discover(['.github/workflows/*.yml', '.github/workflows/*.yaml'], { min: 3, dot: true });
     const files = paths.map((p) => ({ path: p, text: fs.readFileSync(path.join(REPO_ROOT, p), 'utf8') }));
-    const pkgs = discoverDirs(['packages/*/package.json'], { min: 2 }).map((d) => path.posix.basename(d));
+    const pkgs = discoverDirs(['packages/*/*/package.json'], { min: 2 });
     const report = checkWorkflowCallers(files, pkgs);
     expect(report.findings).toEqual([]);
     // Un gate que no ve ni un caller de release no prueba la completitud.

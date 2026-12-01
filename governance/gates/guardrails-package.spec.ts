@@ -16,12 +16,12 @@ import {
 //   GR7: aws-cdk-lib y constructs solo como peerDependencies.
 //   GR8: el tarball de CADA paquete no contiene IDs de cuenta, ARNs con cuenta ni publishConfig. El gate sobre el tarball real, por
 //        disco y para todos los paquetes, vive en packages-shape.spec.ts.
-// (GR4, GR5 y GR9 viven en packages/cdk-guardrails/test/.)
+// (GR4, GR5 y GR9 viven en packages/iac/cdk-guardrails/test/.)
 
 // Valores armados en tiempo de ejecucion: este archivo es parte de un repo publico y lo escanea el propio gate G13.
 const ACCOUNT = '1'.repeat(12);
 
-const PKG = 'packages/cdk-guardrails';
+const PKG = 'packages/iac/cdk-guardrails';
 const GOOD: PackageJson = {
   name: '@nextep/cdk-guardrails',
   peerDependencies: { 'aws-cdk-lib': '>=2.275.0 <3', constructs: '^10.0.0' },
@@ -47,8 +47,8 @@ describe('GR6: la lógica (unit)', () => {
     ["const m = await import('x')", /import\(\) dinámico/],
     ['new WebSocket(u)', /XMLHttpRequest\/WebSocket/],
   ])('%s → falla nombrando el archivo', (text, msg) => {
-    const out = checkSourceHygiene([{ file: 'packages/cdk-guardrails/src/malo.ts', text }]).join('\n');
-    expect(out).toMatch(/packages\/cdk-guardrails\/src\/malo\.ts: usa/);
+    const out = checkSourceHygiene([{ file: 'packages/iac/cdk-guardrails/src/malo.ts', text }]).join('\n');
+    expect(out).toMatch(/packages\/iac\/cdk-guardrails\/src\/malo\.ts: usa/);
     expect(out).toMatch(msg);
   });
 

@@ -3,12 +3,12 @@ import * as path from 'path';
 import { discover, REPO_ROOT } from '@governance/gates/_discovery';
 import { checkRuleInventory, FixtureCase, MIN_RULES, RuleFacts, RuleInventory } from '@governance/lib/guardrails-rules';
 
-// GR1 (spec cdk-guardrails §3): toda regla de packages/cdk-guardrails/src/rules/ (descubierta por DISCO) tiene id NX-… único,
+// GR1 (spec cdk-guardrails §3): toda regla de packages/iac/cdk-guardrails/src/rules/ (descubierta por DISCO) tiene id NX-… único,
 // severidad, appliesTo, documentación en docs/rules/<id>.md y al menos un fixture que falla y uno que pasa. Falla si descubre
 // menos de 18 reglas (MIN_RULES), y falla si una regla existe en disco pero no está registrada en ALL_RULES (no correría nunca).
-// GR2 y GR3 (cada regla en rojo nombrando stack y recurso; NX-POWER-001 sin excepción) viven en packages/cdk-guardrails/test/.
+// GR2 y GR3 (cada regla en rojo nombrando stack y recurso; NX-POWER-001 sin excepción) viven en packages/iac/cdk-guardrails/test/.
 
-const PKG = 'packages/cdk-guardrails';
+const PKG = 'packages/iac/cdk-guardrails';
 
 const BASE_RULE: RuleFacts = { file: `${PKG}/src/rules/NX-AAA-001.ts`, id: 'NX-AAA-001', title: 't', severity: 'error', appliesTo: ['dev'], allowsException: true };
 const DOC = '## Qué verifica\n## Por qué\n## Cómo corregirlo\n## De dónde viene\n';

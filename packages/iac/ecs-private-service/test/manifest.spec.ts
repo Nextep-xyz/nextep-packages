@@ -56,8 +56,8 @@ describe('L9 (unit): cada incumplimiento en rojo nombrando el campo', () => {
 
 describe('L9 (descubrimiento por disco): el manifiesto real del paquete', () => {
   it('el paquete se descubre por disco (un gate sin sujetos no prueba nada)', () => {
-    const found = discover(['packages/ecs-private-service/package.json'], { min: 1 });
-    expect(found).toEqual(['packages/ecs-private-service/package.json']);
+    const found = discover(['packages/iac/ecs-private-service/package.json'], { min: 1 });
+    expect(found).toEqual(['packages/iac/ecs-private-service/package.json']);
     expect(path.resolve(REPO_ROOT, found[0]!)).toBe(path.join(PKG_ROOT, 'package.json'));
   });
 
@@ -68,7 +68,7 @@ describe('L9 (descubrimiento por disco): el manifiesto real del paquete', () => 
   });
 
   it('el codigo compilado no importa nada fuera de aws-cdk-lib, constructs y sus propios archivos', () => {
-    const files = discover(['packages/ecs-private-service/src/**/*.ts'], { min: 3 });
+    const files = discover(['packages/iac/ecs-private-service/src/**/*.ts'], { min: 3 });
     const bad: string[] = [];
     for (const rel of files) {
       const text = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');

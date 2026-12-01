@@ -1,5 +1,5 @@
 // Logica pura del gate GR14 (spec nextep-packages, §3): los workflows de este repo son CALLERS de pocas lineas de los reusables de la plataforma.
-// El gate (governance/gates/workflow-callers.spec.ts) descubre `.github/workflows/*.yml` y `packages/*` por disco y arma las entradas; aqui solo se juzga.
+// El gate (governance/gates/workflow-callers.spec.ts) descubre `.github/workflows/*.yml` y `packages/<dominio>/<paquete>` por disco y arma las entradas; aqui solo se juzga.
 // Se parsea el YAML de verdad (no se busca con regex): un comentario que nombra `pull_request_target` no es un disparador.
 
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, visit, Document, Node, Pair, YAMLMap } from 'yaml';
@@ -169,10 +169,11 @@ function checkOne(file: WorkflowFile): { findings: Finding[]; releases: ReleaseC
 }
 
 /**
- * Juzga todos los callers y la invariante de completitud: cada paquete de `packages/*` tiene EXACTAMENTE un caller de release con
- * `tag-prefix: <dir>-v` y `package-dir: packages/<dir>`. `packageNames` son los nombres de directorio (por disco), no rutas.
+ * Juzga todos los callers y la invariante de completitud: cada paquete de `packages/<dominio>/<paquete>` tiene EXACTAMENTE un caller de release con
+ * `package-dir: packages/<dominio>/<paquete>` y `tag-prefix: <paquete>-v` (el tag no lleva el dominio: mover un paquete de dominio no cambia sus tags).
+ * `packageDirs` son las rutas de los paquetes relativas a la raiz (por disco).
  */
-export function checkWorkflowCallers(files: WorkflowFile[], packageNames: string[]): CallerReport {
+export function checkWorkflowCallers(files: WorkflowFile[], packageDirs: string[]): CallerReport {
   const out: string[] = [];
   const releaseCallers: ReleaseCaller[] = [];
   for (const f of files) {
@@ -181,22 +182,23 @@ export function checkWorkflowCallers(files: WorkflowFile[], packageNames: string
     releaseCallers.push(...r.releases);
   }
 
-  const known = new Set(packageNames);
+  const known = new Set(packageDirs);
   for (const rc of releaseCallers) {
     const where = `${rc.file}:${rc.line}`;
-    const m = rc.packageDir ? /^packages\/([^/]+)$/.exec(rc.packageDir) : null;
+    const m = rc.packageDir ? /^packages\/[^/]+\/([^/]+)$/.exec(rc.packageDir) : null;
     if (!m) {
-      out.push(`${where}: el caller de release "${rc.jobId}" debe declarar \`package-dir: packages/<dir>\` (recibido: ${rc.packageDir ?? 'nada'})`);
+      out.push(`${where}: el caller de release "${rc.jobId}" debe declarar \`package-dir: packages/<dominio>/<paquete>\` (recibido: ${rc.packageDir ?? 'nada'})`);
       continue;
     }
-    const dir = m[1] ?? '';
-    if (!known.has(dir)) out.push(`${where}: el caller de release "${rc.jobId}" apunta a ${rc.packageDir}, que no existe en disco (caller obsoleto)`);
-    if (rc.tagPrefix !== `${dir}-v`) out.push(`${where}: el caller de release "${rc.jobId}" debe declarar \`tag-prefix: ${dir}-v\` (recibido: ${rc.tagPrefix ?? 'nada'})`);
+    const name = m[1] ?? '';
+    if (!known.has(rc.packageDir ?? '')) out.push(`${where}: el caller de release "${rc.jobId}" apunta a ${rc.packageDir}, que no existe en disco (caller obsoleto)`);
+    if (rc.tagPrefix !== `${name}-v`) out.push(`${where}: el caller de release "${rc.jobId}" debe declarar \`tag-prefix: ${name}-v\` (recibido: ${rc.tagPrefix ?? 'nada'})`);
   }
-  for (const name of [...known].sort()) {
-    const callers = releaseCallers.filter((rc) => rc.packageDir === `packages/${name}`);
-    if (callers.length === 0) out.push(`packages/${name}: sin caller de release en .github/workflows/ (cada paquete necesita uno con \`package-dir: packages/${name}\` y \`tag-prefix: ${name}-v\`)`);
-    if (callers.length > 1) out.push(`packages/${name}: ${callers.length} callers de release (${callers.map((c) => `${c.file}:${c.line}`).join(', ')}); debe haber exactamente uno`);
+  for (const dir of [...known].sort()) {
+    const name = dir.split('/').pop() ?? dir;
+    const callers = releaseCallers.filter((rc) => rc.packageDir === dir);
+    if (callers.length === 0) out.push(`${dir}: sin caller de release en .github/workflows/ (cada paquete necesita uno con \`package-dir: ${dir}\` y \`tag-prefix: ${name}-v\`)`);
+    if (callers.length > 1) out.push(`${dir}: ${callers.length} callers de release (${callers.map((c) => `${c.file}:${c.line}`).join(', ')}); debe haber exactamente uno`);
   }
   return { findings: out, releaseCallers };
 }

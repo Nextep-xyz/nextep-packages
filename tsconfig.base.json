@@ -14,8 +14,8 @@
     "baseUrl": ".",
     "paths": {
       "@governance/*": ["governance/*"],
-      "@guardrails/*": ["packages/cdk-guardrails/*"],
-      "@nextep/gates": ["packages/gates/src/index.ts"]
+      "@guardrails/*": ["packages/iac/cdk-guardrails/*"],
+      "@nextep/gates": ["packages/tooling/gates/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "**/cdk.out", "**/dist"]

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Empaqueta UN paquete de packages/* en un tarball listo para adjuntar a un Release de GitHub.
-# Uso: bash scripts/pack.sh packages/cdk-guardrails
+# Empaqueta UN paquete de packages/<dominio>/<paquete> en un tarball listo para adjuntar a un Release de GitHub.
+# Uso: bash scripts/pack.sh packages/iac/cdk-guardrails
 # Salida: release/<tarball>.tgz y release/<tarball>.tgz.sha256. No publica nada ni crea tags.
 set -euo pipefail
 
-pkg_dir="${1:?uso: pack.sh <packages/nombre>}"
+pkg_dir="${1:?uso: pack.sh <packages/dominio/nombre>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$pkg_dir" in
-  packages/*) ;;
-  *) echo "pack.sh: el directorio debe estar bajo packages/ (recibido: $pkg_dir)" >&2; exit 2 ;;
+  packages/*/*) ;;
+  *) echo "pack.sh: el directorio debe ser packages/<dominio>/<paquete> (recibido: $pkg_dir)" >&2; exit 2 ;;
 esac
 if [[ ! -f "$root/$pkg_dir/package.json" ]]; then
   echo "pack.sh: no existe $pkg_dir/package.json" >&2

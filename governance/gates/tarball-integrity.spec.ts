@@ -12,7 +12,7 @@ import { discoverDirs, REPO_ROOT } from '@governance/gates/_discovery';
 // del consumidor apunta a un puerto muerto, asi que cualquier salida a la red hace fallar el install en vez de pasar por casualidad.
 // Corre en Windows y en Linux. Si pnpm o bash no estan disponibles, el test FALLA (un skip silencioso es un gate que no prueba nada).
 //
-// Alcance: el sujeto es todo paquete de packages/* (por disco) SIN `dependencies` de runtime, porque una dependencia obligaria al install a
+// Alcance: el sujeto es todo paquete de packages/<dominio>/<paquete> (por disco) SIN `dependencies` de runtime, porque una dependencia obligaria al install a
 // hablar con un registry y el test dejaria de ser hermetico. La propiedad que se prueba (el lockfile graba el integrity y un asset alterado
 // no se instala) no depende del paquete. Se exige al menos uno.
 
@@ -76,9 +76,9 @@ async function startReleaseServer(files: Map<string, Buffer>): Promise<{ base: s
   return { base: origin(port), hits, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
 
-/** Paquetes de packages/* sin `dependencies` de runtime, descubiertos por disco. */
+/** Paquetes de packages/<dominio>/<paquete> sin `dependencies` de runtime, descubiertos por disco. */
 function dependencyFreePackages(): string[] {
-  const dirs = discoverDirs(['packages/*/package.json'], { min: 2 });
+  const dirs = discoverDirs(['packages/*/*/package.json'], { min: 2 });
   return dirs.filter((d) => {
     const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, d, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
     return Object.keys(manifest.dependencies ?? {}).length === 0;

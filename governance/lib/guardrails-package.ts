@@ -24,7 +24,7 @@ export const FORBIDDEN_IN_SRC: { name: string; re: RegExp }[] = [
 ];
 
 export function checkSourceHygiene(files: SourceFile[], exemptFiles: string[] = []): string[] {
-  if (files.length === 0) return ['no se descubrió ningún archivo en packages/cdk-guardrails/src: un gate sin sujetos no prueba nada'];
+  if (files.length === 0) return ['no se descubrió ningún archivo en packages/iac/cdk-guardrails/src: un gate sin sujetos no prueba nada'];
   const problems: string[] = [];
   for (const f of files) {
     if (exemptFiles.includes(f.file)) continue;
