@@ -1,0 +1,26 @@
+{
+  "name": "@nextep/grafana-observability",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Observabilidad declarativa sobre Grafana: el proyecto declara que infraestructura tiene (servicios ECS, balanceador, base de datos, logs) y el paquete genera, de forma determinista, los dashboards de CloudWatch, el provisioning y la imagen de Grafana.",
+  "license": "Apache-2.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "5.9.3"
+  }
+}

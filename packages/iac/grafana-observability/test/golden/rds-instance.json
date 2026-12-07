@@ -1,0 +1,516 @@
+{
+  "pack": "rds-instance@0.1.0",
+  "panels": [
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "CPU (%)",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "CPUUtilization",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "CPU"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Creditos de CPU",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "CPUCreditBalance",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Saldo"
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "CPUCreditUsage",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Consumo"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Conexiones",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "DatabaseConnections",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Maximum",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Conexiones"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Memoria libre",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "FreeableMemory",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Minimum",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Libre"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Almacenamiento libre",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "FreeStorageSpace",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Minimum",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Libre"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 5368709120
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "IOPS",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "ReadIOPS",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Lectura"
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "WriteIOPS",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Escritura"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/RDS"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Latencia de disco (s)",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "ReadLatency",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Lectura"
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/RDS",
+            "metricName": "WriteLatency",
+            "dimensions": {
+              "DBInstanceIdentifier": "shop-dev-db"
+            },
+            "statistic": "Average",
+            "period": "300",
+            "region": "us-east-2",
+            "matchExact": true,
+            "id": "",
+            "expression": "",
+            "label": "Escritura"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    }
+  ]
+}

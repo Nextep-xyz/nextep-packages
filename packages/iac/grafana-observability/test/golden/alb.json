@@ -1,0 +1,335 @@
+{
+  "pack": "alb@0.1.0",
+  "panels": [
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/ApplicationELB"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Peticiones",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "",
+            "expression": "SUM(FILL(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"RequestCount\" app/shop-dev/', 'Sum', 300), 0))",
+            "label": "Peticiones"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/ApplicationELB"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Errores 5xx",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "",
+            "expression": "SUM(FILL(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_ELB_5XX_Count\" app/shop-dev/', 'Sum', 300), 0))",
+            "label": "5xx del balanceador"
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "",
+            "expression": "SUM(FILL(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_Target_5XX_Count\" app/shop-dev/', 'Sum', 300), 0))",
+            "label": "5xx de los targets"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/ApplicationELB"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Latencia p50-p99 (s)",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p99_raw",
+            "expression": "MAX(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" app/shop-dev/', 'p99', 300))",
+            "label": "",
+            "hide": true
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p99",
+            "expression": "IF(p99_raw >= 0, p99_raw, 0)",
+            "label": "p99"
+          },
+          {
+            "refId": "C",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p90_raw",
+            "expression": "MAX(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" app/shop-dev/', 'p90', 300))",
+            "label": "",
+            "hide": true
+          },
+          {
+            "refId": "D",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p90",
+            "expression": "IF(p90_raw >= 0, p90_raw, 0)",
+            "label": "p90"
+          },
+          {
+            "refId": "E",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p50_raw",
+            "expression": "MAX(SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\" app/shop-dev/', 'p50', 300))",
+            "label": "",
+            "hide": true
+          },
+          {
+            "refId": "F",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "p50",
+            "expression": "IF(p50_raw >= 0, p50_raw, 0)",
+            "label": "p50"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    },
+    {
+      "w": 12,
+      "h": 8,
+      "requires": [
+        "AWS/ApplicationELB"
+      ],
+      "panel": {
+        "type": "timeseries",
+        "title": "Hosts sanos y no sanos",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "",
+            "expression": "MIN(SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"HealthyHostCount\" app/shop-dev/', 'Minimum', 60))",
+            "label": "Sanos (min)"
+          },
+          {
+            "refId": "B",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Metrics",
+            "namespace": "AWS/ApplicationELB",
+            "region": "us-east-2",
+            "matchExact": false,
+            "id": "",
+            "expression": "MAX(SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"UnHealthyHostCount\" app/shop-dev/', 'Maximum', 60))",
+            "label": "No sanos (max)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      }
+    }
+  ]
+}

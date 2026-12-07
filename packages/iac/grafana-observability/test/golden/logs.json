@@ -1,0 +1,49 @@
+{
+  "pack": "logs@0.1.0",
+  "panels": [
+    {
+      "w": 24,
+      "h": 14,
+      "dest": "logs",
+      "requires": [
+        "Logs"
+      ],
+      "panel": {
+        "type": "logs",
+        "title": "Logs: Aplicacion ($filter)",
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "cloudwatch"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "queryMode": "Logs",
+            "region": "us-east-2",
+            "logGroups": [
+              {
+                "arn": "",
+                "name": "/ecs/shop-erp-dev"
+              },
+              {
+                "arn": "",
+                "name": "/ecs/shop-accounting-dev"
+              }
+            ],
+            "expression": "fields @timestamp, @message | filter @message like /(?i)$filter/ | sort @timestamp desc | limit 200"
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "wrapLogMessage": true,
+          "sortOrder": "Descending",
+          "enableLogDetails": true
+        }
+      }
+    }
+  ]
+}

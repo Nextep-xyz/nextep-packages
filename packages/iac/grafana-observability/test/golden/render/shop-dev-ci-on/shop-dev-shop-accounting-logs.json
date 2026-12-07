@@ -1,0 +1,100 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Generado por @nextep/grafana-observability. Packs: ecs-service@0.1.0",
+  "editable": false,
+  "graphTooltip": 0,
+  "links": [],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [
+    "nextep-obs",
+    "logs"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "filter",
+        "type": "textbox",
+        "label": "Filtro de logs",
+        "description": "Texto a buscar en el mensaje del log (regex). Vacio = todos.",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ],
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Shop · Accounting · logs · dev",
+  "uid": "shop-dev-shop-accounting-logs",
+  "panels": [
+    {
+      "id": 1,
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "type": "logs",
+      "title": "Logs de Accounting ($filter)",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "queryMode": "Logs",
+          "region": "us-east-2",
+          "logGroups": [
+            {
+              "arn": "",
+              "name": "/ecs/shop-accounting-dev"
+            }
+          ],
+          "expression": "fields @timestamp, @message | filter @message like /(?i)$filter/ | sort @timestamp desc | limit 200"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ]
+}
