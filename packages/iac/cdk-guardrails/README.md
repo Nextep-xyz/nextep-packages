@@ -84,10 +84,11 @@ nextep-guardrails check --out infra/cdk.out --stage prod   # exit 0; los errores
 | `NX-WAF-002` | **Aviso.** La WebACL no está solo en count y tiene logging |
 | `NX-ALM-001` | **Aviso.** Todo topic usado como destino de alarmas tiene al menos un suscriptor |
 | `NX-LOG-001` | Ningún log group eterno y todos con techo de 365 días, incluidos los implícitos (todos los stages) |
+| `NX-OBS-001` | **Aviso.** Todo Grafana publicado por el balanceador tiene regla de listener, certificado que cubre su host (comodín de un nivel) y registro DNS |
 
 Excepciones: `docs/exceptions.md`. **No existe forma de desactivar una regla** salvo una excepción declarada dos veces y con caducidad.
 
-**Actualizar desde 0.1.x:** las reglas `error` nuevas (todas menos `NX-BKP-002`, `NX-WAF-002` y `NX-ALM-001`) pueden romper el build de un proyecto existente. Ver `docs/migration-0.2.0.md`: qué regla, qué falla típicamente y cómo arreglarlo.
+**Actualizar desde 0.1.x:** las reglas `error` nuevas (todas menos `NX-BKP-002`, `NX-WAF-002`, `NX-ALM-001` y `NX-OBS-001`) pueden romper el build de un proyecto existente. Ver `docs/migration-0.2.0.md`: qué regla, qué falla típicamente y cómo arreglarlo.
 
 ## Contexto de evaluación
 
