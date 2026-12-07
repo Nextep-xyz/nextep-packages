@@ -7,3 +7,13 @@ exceptions:
     reason: "PrivateEcsService corre la migracion en el entrypoint (migrate && exec start) y despliega con minimumHealthyPercent 0 y maximumPercent 100 para que nunca haya dos tasks migrando; el costo es un corte breve por deploy. Sustituto: una task one-off previa al servicio y una prueba de compatibilidad de migraciones N y N-1."
     owner: "mantenedores de nextep-packages"
     expires: "2026-12-31"
+  - id: EXC-OBS-CW-READ
+    guard: G4
+    reason: "cloudwatch:GetMetricData no admite restriccion por recurso (la API no acepta ARN), asi que el Task Role de Grafana la concede con Resource '*'. Es la unica accion de lectura de metricas que el kiosco necesita; no hay escritura. Sustituto: ninguno en IAM; el limite real es que el rol solo lleva esta accion."
+    owner: "mantenedores de nextep-packages"
+    expires: "2027-06-30"
+  - id: EXC-OBS-LOGS-QUERY-HANDLE
+    guard: G4
+    reason: "logs:GetQueryResults y logs:StopQuery operan sobre el id de una consulta ya lanzada y la API no admite recurso, asi que van con Resource '*'. Solo existen cuando el manifiesto usa un pack de logs; StartQuery y GetLogGroupFields si quedan acotadas al ARN de cada log group declarado."
+    owner: "mantenedores de nextep-packages"
+    expires: "2027-06-30"

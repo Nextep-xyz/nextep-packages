@@ -6,3 +6,4 @@ export type { RenderResult } from './render';
 export { renderImage, writeImageDir, dockerfile, datasourceYaml, providerYaml } from './image';
 export { lintDashboard, lintProvider, lintDockerfile, allowedFromManifest } from './lint';
 export { PACKS, packFor } from './packs';
+export * from './construct';
