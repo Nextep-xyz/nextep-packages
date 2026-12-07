@@ -1,0 +1,45 @@
+{
+  "Resources": {
+    "Cert": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "shop.example.com",
+        "SubjectAlternativeNames": [],
+        "ValidationMethod": "DNS"
+      }
+    },
+    "Https": {
+      "Type": "AWS::ElasticLoadBalancingV2::Listener",
+      "Properties": {
+        "Port": 443,
+        "Protocol": "HTTPS",
+        "Certificates": [
+          {
+            "CertificateArn": {
+              "Ref": "Cert"
+            }
+          }
+        ],
+        "DefaultActions": [
+          {
+            "Type": "fixed-response",
+            "FixedResponseConfig": {
+              "StatusCode": "404"
+            }
+          }
+        ],
+        "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-2:<ACCOUNT>:loadbalancer/app/shop-dev/0123456789abcdef"
+      }
+    },
+    "ListenerArnParam": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Name": "/shop/dev/alb/listener-arn",
+        "Type": "String",
+        "Value": {
+          "Ref": "Https"
+        }
+      }
+    }
+  }
+}

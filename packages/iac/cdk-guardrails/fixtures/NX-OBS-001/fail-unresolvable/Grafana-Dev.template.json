@@ -1,0 +1,74 @@
+{
+  "Parameters": {},
+  "Resources": {
+    "Service": {
+      "Type": "AWS::ECS::Service",
+      "Metadata": {
+        "nextep:observability": {
+          "version": 1,
+          "ingress": "alb-host",
+          "host": "grafana.shop.example.com"
+        }
+      },
+      "Properties": {
+        "LaunchType": "FARGATE",
+        "DesiredCount": 1,
+        "LoadBalancers": [
+          {
+            "ContainerName": "grafana",
+            "ContainerPort": 3000,
+            "TargetGroupArn": {
+              "Ref": "Tg"
+            }
+          }
+        ]
+      }
+    },
+    "Tg": {
+      "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+      "Properties": {
+        "Port": 3000,
+        "Protocol": "HTTP",
+        "TargetType": "ip",
+        "HealthCheckPath": "/api/health"
+      }
+    },
+    "Rule": {
+      "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
+      "Properties": {
+        "Priority": 100,
+        "ListenerArn": "arn:aws:elasticloadbalancing:us-east-2:<ACCOUNT>:listener/app/shop-dev/0123456789abcdef/0123456789abcdef",
+        "Conditions": [
+          {
+            "Field": "host-header",
+            "HostHeaderConfig": {
+              "Values": [
+                "grafana.shop.example.com"
+              ]
+            }
+          }
+        ],
+        "Actions": [
+          {
+            "Type": "forward",
+            "TargetGroupArn": {
+              "Ref": "Tg"
+            }
+          }
+        ]
+      }
+    },
+    "Dns": {
+      "Type": "AWS::Route53::RecordSet",
+      "Properties": {
+        "Name": "grafana.shop.example.com.",
+        "Type": "A",
+        "HostedZoneId": "Z0000000000001",
+        "AliasTarget": {
+          "DNSName": "shop-dev-123.us-east-2.elb.example.com",
+          "HostedZoneId": "Z0000000000002"
+        }
+      }
+    }
+  }
+}
