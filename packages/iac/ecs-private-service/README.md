@@ -55,6 +55,7 @@ engine.appKeyAsSecret() // ecs.Secret listo para la task de un cliente: secrets:
 | `migrateCommand?`, `startCommand?` | no | `alembic upgrade head` y `uvicorn app.main:app --host 0.0.0.0 --port <port>`. Cada argumento debe ser una palabra sin metacaracteres de shell. |
 | `sizing?` | no | `cpu` (512), `memoryMiB` (1024), `startPeriodSeconds` (180, máximo 300). |
 | `logRetention?`, `alarmTopic?` | no | Un mes por defecto; con tópico, alarmas de CPU y memoria. |
+| `logGroupName?` | no | Nombre **físico** del log group (1 a 512 caracteres de `[.-_/#A-Za-z0-9]`, sin Token ni prefijo `aws/`). Sin él, CloudFormation genera uno que nadie fuera del stack puede escribir. Sin la prop el template **no cambia**. En un stack ya desplegado, nombrarlo **reemplaza** el log group y la task definition que lo referencia (los logs viejos quedan en el anterior con `RETAIN`). |
 | `extraEnvVars?` | no | Solo variables **no secretas**. Las reservadas se rechazan. |
 | `removalPolicy?` | no | Del secreto de clave y del log group. Por defecto `RETAIN`. |
 

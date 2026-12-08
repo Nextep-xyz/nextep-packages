@@ -21,6 +21,35 @@ const secretNames = (t = template): string[] => (container(t).Secrets as { Name:
 // Regenerarlo es una decision de review: `UPDATE_TEMPLATE_FIXTURE=1 pnpm test`.
 const FIXTURE = path.join(PKG_ROOT, 'test', 'fixtures', 'minimal.template.json');
 
+describe('logGroupName: nombre fisico del log group (P2a)', () => {
+  const LGN = '/demo/dev/engine';
+  const logGroups = (t: Template): Record<string, { Properties: Record<string, unknown> }> => t.findResources('AWS::Logs::LogGroup') as never;
+
+  it('con la prop, el log group sale con ese nombre y la misma retencion y DeletionPolicy', () => {
+    const t = build({ logGroupName: LGN }).template;
+    const lg = Object.values(logGroups(t));
+    expect(lg).toHaveLength(1);
+    expect(lg[0]!.Properties).toMatchObject({ LogGroupName: LGN, RetentionInDays: 30 });
+    expect(lg[0]).toMatchObject({ DeletionPolicy: 'Retain', UpdateReplacePolicy: 'Retain' });
+  });
+
+  it('sin la prop el template NO cambia byte a byte: el unico delta con la prop es LogGroupName', () => {
+    const base = JSON.parse(JSON.stringify(template.toJSON())) as Record<string, any>;
+    const named = JSON.parse(JSON.stringify(build({ logGroupName: LGN }).template.toJSON())) as Record<string, any>;
+    for (const r of Object.values(named.Resources) as { Type: string; Properties: Record<string, unknown> }[]) {
+      if (r.Type === 'AWS::Logs::LogGroup') delete r.Properties.LogGroupName;
+    }
+    expect(named).toEqual(base);
+    expect(JSON.stringify(base)).not.toMatch(/LogGroupName/);
+  });
+
+  it('la task definition sigue apuntando al log group por Ref (no por el literal)', () => {
+    const t = build({ logGroupName: LGN }).template;
+    const opts = ((container(t).LogConfiguration as { Options: Record<string, unknown> }).Options);
+    expect(JSON.stringify(opts['awslogs-group'])).toMatch(/"Ref":"EngineLogGroup/);
+  });
+});
+
 describe('snapshot con props minimas', () => {
   it('el template sintetizado coincide con el fixture versionado: un cambio debe verse en el review', () => {
     if (process.env.UPDATE_TEMPLATE_FIXTURE === '1') fs.writeFileSync(FIXTURE, `${JSON.stringify(template.toJSON(), null, 2)}\n`);

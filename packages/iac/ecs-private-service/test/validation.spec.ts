@@ -1,3 +1,4 @@
+import * as cdk from 'aws-cdk-lib';
 import { PrivateEcsService, RESERVED_ENV_KEYS, validateProps } from '../src';
 import { build, DIGEST, minimalProps, newStack } from './helpers';
 
@@ -44,6 +45,30 @@ describe('L1: version exacta y digest sha256', () => {
     const stack = newStack();
     const props = minimalProps(stack);
     expect(() => new PrivateEcsService(stack, 'Engine', { ...props, image: { ...props.image, version: '^1.0.0' } })).toThrow(/image\.version/);
+  });
+});
+
+describe('logGroupName (P2a)', () => {
+  it.each([
+    ['con un espacio', '/demo/dev engine'],
+    ['con un comodin', '/demo/*/engine'],
+    ['vacio', ''],
+    ['de 513 caracteres', `/${'a'.repeat(512)}`],
+    ['con el prefijo reservado de AWS', '/aws/ecs/engine'],
+    ['con el prefijo reservado de AWS sin barra inicial', 'aws/ecs/engine'],
+  ])('rechaza un nombre %s nombrando el campo', (_n, logGroupName) => {
+    expect(check({ logGroupName })).toMatch(/logGroupName: /);
+  });
+  it('rechaza un Token de CDK', () => {
+    const token = cdk.Lazy.string({ produce: () => 'x' });
+    expect(check({ logGroupName: token })).toMatch(/logGroupName: no puede ser un Token/);
+  });
+  it('el construct lanza (no sintetiza) con un nombre invalido', () => {
+    const stack = newStack();
+    expect(() => new PrivateEcsService(stack, 'Bad', { ...minimalProps(stack), logGroupName: '/demo dev' })).toThrow(/logGroupName: /);
+  });
+  it.each(['/demo/dev/engine', 'demo.engine-1_a#b', 'a'.repeat(512)])('acepta %s', (logGroupName) => {
+    expect(check({ logGroupName })).toBe('');
   });
 });
 
