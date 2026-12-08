@@ -15,6 +15,8 @@ const SECRET_FIELD = /^[A-Za-z0-9_.-]{1,64}$/;
 /** Argumento de un comando que se compone en una linea de shell: sin comillas, espacios ni metacaracteres. */
 export const SAFE_ARG = /^[A-Za-z0-9_@%+=:,./-]+$/;
 const HEALTH_PATH = /^\/[A-Za-z0-9_./-]*$/;
+/** Nombre de log group de CloudWatch: 1 a 512 caracteres de `[.-_/#A-Za-z0-9]`. */
+export const LOG_GROUP_NAME = /^[.\-_/#A-Za-z0-9]{1,512}$/;
 
 /** Variables que el construct inyecta: un consumidor no puede pisarlas con `extraEnvVars` (guard L5). */
 export const RESERVED_ENV_KEYS = [
@@ -36,6 +38,7 @@ export interface ValidatableProps {
   serviceConnect: { namespace: string; dnsName?: string };
   port?: number;
   healthCheckPath?: string;
+  logGroupName?: string;
   migrateCommand?: readonly string[];
   startCommand?: readonly string[];
   sizing?: { startPeriodSeconds?: number };
@@ -80,6 +83,12 @@ export function validateProps(p: ValidatableProps): string[] {
 
   if (p.port !== undefined && !(Number.isInteger(p.port) && p.port >= 1 && p.port <= 65535)) out.push(`port: ${String(p.port)} debe ser un entero entre 1 y 65535`);
   if (p.healthCheckPath !== undefined && !HEALTH_PATH.test(p.healthCheckPath)) out.push(`healthCheckPath: ${JSON.stringify(p.healthCheckPath)} debe empezar por "/" y no llevar comillas ni espacios`);
+  // Un Token no tiene valor al sintetizar: el nombre del log group debe ser el literal que un dashboard escribira tal cual.
+  if (p.logGroupName !== undefined) {
+    if (/\$\{Token\[/.test(p.logGroupName)) out.push('logGroupName: no puede ser un Token de CDK (debe ser el nombre literal del log group)');
+    else if (!LOG_GROUP_NAME.test(p.logGroupName)) out.push(`logGroupName: ${JSON.stringify(p.logGroupName)} no cumple ${String(LOG_GROUP_NAME)}`);
+    else if (/^\/?aws\//i.test(p.logGroupName)) out.push(`logGroupName: ${JSON.stringify(p.logGroupName)} usa el prefijo reservado de AWS ("aws/")`);
+  }
   checkCommand('migrateCommand', p.migrateCommand, out);
   checkCommand('startCommand', p.startCommand, out);
 

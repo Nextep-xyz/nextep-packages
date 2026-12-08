@@ -55,6 +55,13 @@ export interface PrivateEcsServiceProps {
   readonly startCommand?: readonly string[];
   readonly sizing?: { readonly cpu?: number; readonly memoryMiB?: number; readonly startPeriodSeconds?: number };
   readonly logRetention?: logs.RetentionDays;
+  /**
+   * Nombre FISICO del log group (p. ej. `/<proyecto>/<stage>/<servicio>`). Sin el, CloudFormation genera uno y nadie fuera del stack puede
+   * nombrarlo (un dashboard o una consulta de Logs Insights necesita el nombre exacto). Sin la prop, el template no cambia.
+   * Ojo: en un stack ya desplegado, nombrar el log group REEMPLAZA el recurso (el log group y, por referenciarlo, la task definition); los
+   * logs previos se quedan en el log group viejo (`removalPolicy` por defecto RETAIN). Es un cambio de nombre, no se puede hacer in situ.
+   */
+  readonly logGroupName?: string;
   /** Si se da, se crean las alarmas de CPU y memoria y avisan a este topico. */
   readonly alarmTopic?: sns.ITopic;
   /** Solo variables NO secretas. Las claves reservadas se rechazan. */
@@ -121,6 +128,7 @@ export class PrivateEcsService extends Construct {
 
     // --- Logs ---
     const logGroup = new logs.LogGroup(this, 'LogGroup', {
+      logGroupName: props.logGroupName,
       retention: props.logRetention ?? logs.RetentionDays.ONE_MONTH,
       removalPolicy,
     });
