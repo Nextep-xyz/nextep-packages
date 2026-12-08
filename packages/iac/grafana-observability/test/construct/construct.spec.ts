@@ -159,7 +159,25 @@ describe('G7 · ingress', () => {
 
   it('alb-host + kiosk: expone url y kioskUrl con los flags _dash.* y el dashboard platform', () => {
     expect(grafana.url).toBe(`https://${HOSTNAME}`);
-    expect(grafana.kioskUrl).toBe(`https://${HOSTNAME}/d/${grafana.platformUid}?orgId=1&kiosk&refresh=5m&_dash.hideTimePicker=true&_dash.hideVariables=true&_dash.hideLinks=true`);
+    expect(grafana.kioskUrl).toBe(`https://${HOSTNAME}/d/${grafana.platformUid}?orgId=1&kiosk&refresh=5m&_dash.hideTimePicker=true&_dash.hideVariables=true`);
+    expect(grafana.kioskUrl).not.toContain('hideLinks'); // G22: con ese flag Grafana no pinta los links de navegacion
+    expect(grafana.browseUrl).toBe(`https://${HOSTNAME}/d/${grafana.platformUid}?orgId=1`);
+    expect(grafana.dashboards.map((d) => d.uid)).toEqual(['shop-dev-platform', 'shop-dev-erp', 'shop-dev-erp-logs', 'shop-dev-accounting', 'shop-dev-accounting-logs', 'shop-dev-logs']);
+    for (const d of grafana.dashboards) expect(d.url).toBe(`https://${HOSTNAME}/d/${d.uid}?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true`);
+  });
+
+  it('alb-host + login: sin kioskUrl; browseUrl y las URL del catalogo son el dashboard normal (con el menu de Grafana)', () => {
+    const b = build({ access: { mode: 'login' } });
+    expect(b.grafana.kioskUrl).toBeUndefined();
+    expect(b.grafana.browseUrl).toBe(`https://${HOSTNAME}/d/${b.grafana.platformUid}?orgId=1`);
+    for (const d of b.grafana.dashboards) expect(d.url).toBe(`https://${HOSTNAME}/d/${d.uid}?orgId=1`);
+  });
+
+  it('ingress none y alb-path: el catalogo existe pero no hay URL publica (sin host no hay URL absoluta)', () => {
+    const b = build({ ingress: { kind: 'none' } });
+    expect(b.grafana.dashboards.length).toBe(6);
+    expect(b.grafana.dashboards.every((d) => d.url === undefined)).toBe(true);
+    expect([b.grafana.url, b.grafana.kioskUrl, b.grafana.browseUrl]).toEqual([undefined, undefined, undefined]);
   });
 
   it('alb-path + kiosk se rechaza (mezcla el origen anonimo con el de la aplicacion)', () => {

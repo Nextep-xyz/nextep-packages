@@ -18,6 +18,10 @@ export const ecsServicePack: PanelPack<'ecs-service'> = {
     service: 'shop-erp',
     options: { targetGroupName: 'shop-erp-dev', logGroup: '/ecs/shop-erp-dev' },
   },
+  covers: { resourceType: 'AWS::ECS::Service', nameProperty: 'ServiceName', name: (t) => t.service },
+  section(t, dest) {
+    return dest === 'logs' ? { kind: 'Logs', name: t.options?.logGroup ?? t.service } : { kind: 'Contenedor', what: 'ECS Fargate', name: t.service };
+  },
   iam(t) {
     return [{ kind: 'cloudwatch-metrics-read' }, ...(t.options?.logGroup ? ([{ kind: 'logs-query', logGroup: t.options.logGroup }] as const) : [])];
   },

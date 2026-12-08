@@ -1,6 +1,8 @@
-import { ALLOWED_REFRESH, LOGS_TIME_RANGES, MAX_UID_LENGTH } from './constants';
+import { ALLOWED_REFRESH, LOGS_TIME_RANGES, MAX_UID_LENGTH, NAV_TAG } from './constants';
+import { kioskPath, NavEntry } from './navigation';
+import { PACKS } from './packs';
 import { albAnchor, targetGroupAnchor } from './panels';
-import { ObservabilityManifest } from './types';
+import { ObservabilityManifest, SECTION_KINDS } from './types';
 
 // Linters de los guards G2, G3 y G10. Son funciones puras sobre texto/JSON: los gates los aplican a TODOS los packs descubiertos por disco, y el
 // nivel N3 (`extraDashboardsDir`, dashboards a mano) pasara por los mismos. Cada mensaje empieza por `<archivo o uid>:`.
@@ -145,4 +147,78 @@ export function lintDockerfile(text: string, file: string): string[] {
   if (!m) return [`${file}: la imagen base debe ser grafana/grafana:<semver exacto> (es "${from.trim()}")`];
   if (!/^\d+\.\d+\.\d+$/.test(m[1] ?? '')) return [`${file}: la version de Grafana debe ser semver exacto, sin latest ni rangos (es "${m[1]}")`];
   return [];
+}
+
+/**
+ * G21 sobre UN dashboard ya renderizado: el primer panel es un `row`; todo panel que no es `row` cae bajo uno; el titulo de cada `row` empieza por
+ * un tipo del catalogo cerrado (`SectionKind`) y contiene el nombre FISICO de un target del manifiesto (nunca un Token ni un nombre inventado).
+ */
+export function lintSections(raw: string | Json, m: ObservabilityManifest, file: string): string[] {
+  const out: string[] = [];
+  let d: unknown;
+  try {
+    d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    return [`${file}: no es JSON valido (${(e as Error).message})`];
+  }
+  if (!isObj(d)) return [`${file}: la raiz debe ser un objeto`];
+  const panels = Array.isArray(d.panels) ? d.panels.filter(isObj) : [];
+  if (panels.length === 0) return [`${file}: un dashboard sin paneles no deberia existir`];
+  if (panels[0]?.type !== 'row') out.push(`${file}: el primer panel debe ser un "row" de seccion (es ${JSON.stringify(panels[0]?.type)}): un dashboard dice que es cada cosa`);
+
+  const names = new Set<string>();
+  for (const t of m.targets) {
+    const pack = PACKS.find((p) => p.appliesTo === t.kind) as { section(t: unknown, dest: 'main' | 'logs'): { name: string } } | undefined;
+    if (!pack) continue;
+    for (const dest of ['main', 'logs'] as const) names.add(pack.section(t, dest).name);
+  }
+  let rows = 0;
+  let seenRow = false;
+  for (const p of panels) {
+    if (p.type !== 'row') {
+      if (!seenRow) out.push(`${file}: el panel ${JSON.stringify(p.title)} no tiene un "row" antes: cada panel cae bajo una seccion`);
+      continue;
+    }
+    seenRow = true;
+    rows++;
+    const title = typeof p.title === 'string' ? p.title : '';
+    const kind = SECTION_KINDS.find((k) => title === k || title.startsWith(`${k} · `));
+    if (!kind) out.push(`${file}: el "row" ${JSON.stringify(title)} debe empezar por un tipo de seccion del catalogo (${SECTION_KINDS.join(', ')}) seguido de " · "`);
+    if (![...names].some((n) => title.includes(n))) out.push(`${file}: el "row" ${JSON.stringify(title)} no contiene el nombre fisico de ningun target del manifiesto`);
+    if (p.collapsed !== false) out.push(`${file}: el "row" ${JSON.stringify(title)} debe ir sin colapsar ("collapsed": false): en el kiosco nadie puede abrirlo`);
+  }
+  if (rows === 0) out.push(`${file}: no hay ningun "row" de seccion`);
+  return out;
+}
+
+/**
+ * G22 sobre UN dashboard ya renderizado (A', spike S1): un `link` por cada OTRO dashboard del catalogo, con la URL de kiosco ya armada; ninguno
+ * al propio dashboard ni a un `uid` fuera del catalogo; nunca `_dash.hideLinks` (con ese flag Grafana no pinta los links); el tag de navegacion presente.
+ */
+export function lintNavigation(raw: string | Json, catalog: readonly NavEntry[], file: string): string[] {
+  const out: string[] = [];
+  const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  let d: unknown;
+  try {
+    d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    return [`${file}: no es JSON valido (${(e as Error).message})`];
+  }
+  if (!isObj(d)) return [`${file}: la raiz debe ser un objeto`];
+  if (text.includes('_dash.hideLinks')) out.push(`${file}: lleva "_dash.hideLinks": con ese flag Grafana no pinta los links de navegacion`);
+  if (!Array.isArray(d.tags) || !d.tags.includes(NAV_TAG)) out.push(`${file}: le falta el tag "${NAV_TAG}"`);
+  const uid = typeof d.uid === 'string' ? d.uid : '';
+  if (!catalog.some((e) => e.uid === uid)) out.push(`${file}: el uid ${JSON.stringify(uid)} no esta en el catalogo`);
+  const links = Array.isArray(d.links) ? d.links.filter(isObj) : [];
+  const want = new Map(catalog.filter((e) => e.uid !== uid).map((e) => [kioskPath(e.uid), e]));
+  const seen = new Set<string>();
+  for (const l of links) {
+    const url = typeof l.url === 'string' ? l.url : '';
+    if (l.type !== 'link') out.push(`${file}: el link ${JSON.stringify(l.title)} debe ser type "link" con la URL de kiosco ya armada (un link por tag pierde "kiosk" al saltar)`);
+    if (!want.has(url)) out.push(`${file}: el link ${JSON.stringify(l.title)} apunta a ${JSON.stringify(url)}, que no es el kiosco de otro dashboard del catalogo`);
+    if (seen.has(url)) out.push(`${file}: link repetido a ${JSON.stringify(url)}`);
+    seen.add(url);
+  }
+  for (const [url, e] of want) if (!seen.has(url)) out.push(`${file}: falta el link a ${JSON.stringify(e.label)} (${e.uid}): un dashboard no puede quedar huerfano`);
+  return out;
 }

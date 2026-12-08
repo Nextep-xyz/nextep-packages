@@ -65,9 +65,28 @@ describe('G1: validacion del manifiesto', () => {
     expect(problems({ targets })).toMatch(/targets\[0\]\.service.*tiene \d+ caracteres; Grafana admite 40/);
   });
 
-  it('un servicio que colisiona con el uid de los logs sueltos falla', () => {
-    const targets: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'logs' }, { kind: 'logs', label: 'x', logGroups: ['/a'] }, SHOP_TARGETS[2]!];
-    expect(problems({ targets })).toMatch(/ya lo usa/);
+  it('un servicio que toma un alcance reservado (platform, logs; con o sin el prefijo del proyecto) falla nombrando el campo', () => {
+    for (const service of ['logs', 'shop-logs', 'platform', 'shop-platform']) {
+      const targets: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service }, { kind: 'logs', label: 'x', logGroups: ['/a'] }, SHOP_TARGETS[2]!];
+      expect(problems({ targets })).toMatch(/targets\[0\]\.service: el alcance .* esta reservado/);
+    }
+  });
+
+  it('G23: dos servicios que dan el mismo uid (`erp` y `shop-erp`) fallan', () => {
+    const targets: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-erp' }, { kind: 'ecs-service', cluster: 'shop-dev', service: 'erp' }, SHOP_TARGETS[2]!];
+    expect(problems({ targets })).toMatch(/targets\[1\]\.service: el uid "shop-dev-erp" ya lo usa targets\[0\]\.service/);
+  });
+
+  it('G23: el uid no repite el proyecto (`shop-shop-erp` -> uid con `shop-` doble) y el prefijo se pierde UNA vez', () => {
+    const targets: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-shop-erp' }, SHOP_TARGETS[2]!];
+    expect(problems({ targets })).toMatch(/targets\[0\]\.service: el uid "shop-dev-shop-erp" repite el proyecto/);
+  });
+
+  it('G23: dos servicios con la misma etiqueta de navegacion (o una que choca con Inicio/Logs) fallan nombrando el campo', () => {
+    const two: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-erp', label: 'Core' }, { kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-api', label: 'Core' }, SHOP_TARGETS[2]!];
+    expect(problems({ targets: two })).toMatch(/targets\[1\]\.label: la etiqueta de navegacion "Core" ya la usa targets\[0\]\.label/);
+    const home: ObservabilityManifest['targets'] = [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-erp', label: 'Inicio' }, SHOP_TARGETS[2]!];
+    expect(problems({ targets: home })).toMatch(/la etiqueta de navegacion "Inicio" ya la usa platform/);
   });
 
   it('los umbrales fuera de rango fallan', () => {

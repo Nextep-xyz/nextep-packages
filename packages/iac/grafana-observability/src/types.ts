@@ -58,6 +58,32 @@ export interface ObservabilityManifest {
   targets: readonly Target[];
 }
 
+/**
+ * Catalogo CERRADO de tipos de seccion (spec observability-l3-v2 §2.1). Cada seccion de un dashboard abre con un `row` cuyo titulo empieza por uno de
+ * estos tipos: asi un dashboard dice QUE es cada cosa (un contenedor, un balanceador, una base de datos) aunque compartan dashboard. Un tipo nuevo
+ * es una entrada revisada aqui, con el golden del pack que lo usa (I2: es contrato de varios repos).
+ */
+export const SECTION_KINDS = ['Contenedor', 'Balanceador', 'Base de datos', 'Proxy de base de datos', 'Función', 'Funciones', 'API', 'Cola', 'Firewall', 'Correo', 'Logs'] as const;
+export type SectionKind = (typeof SECTION_KINDS)[number];
+
+/** Encabezado de una seccion: `<kind> · <what> <name>`. `name` es el nombre FISICO del target (G1: exacto, jamas un Token). */
+export interface Section {
+  kind: SectionKind;
+  /** Que es, en dos palabras (`ALB`, `ECS Fargate`, `RDS`). Vacio/ausente para los logs. */
+  what?: string;
+  name: string;
+}
+
+/** Que recurso del template sintetizado cubre un pack (G25): de aqui sale lo que `findUncovered` exige que el manifiesto declare. */
+export interface Covers<K extends TargetKind = TargetKind> {
+  /** Tipo de recurso de CloudFormation (`AWS::ECS::Service`). */
+  resourceType: string;
+  /** Propiedad con el nombre FISICO del recurso (`ServiceName`): la que el target debe repetir exacta. */
+  nameProperty: string;
+  /** El nombre fisico que el target declara para ese recurso (`target.service`): lo que se cruza contra `nameProperty` del synth. */
+  name(target: TargetOf<K>): string;
+}
+
 /** Lo que un pack necesita poder leer. El construct (F2) lo traduce a acciones y ARN; aqui no hay cuentas ni ARN. */
 export type IamNeed =
   /** Lectura de metricas de CloudWatch: la accion no admite recurso (excepcion declarada, EXC-OBS-CW-READ). */
@@ -96,6 +122,13 @@ export interface PanelPack<K extends TargetKind = TargetKind> {
   requires: readonly Telemetry[];
   /** Target ficticio: alimenta el golden del pack y los gates por disco. */
   example: TargetOf<K>;
+  /**
+   * Que recurso del synth cubre (G25), o `null` si ninguno: un pack de logs no cubre un tipo de recurso (un log group no es carga de trabajo
+   * que el manifiesto deba declarar). Es explicito a proposito: un pack que se olvida de decidirlo no pasa G25.
+   */
+  covers: Covers<K> | null;
+  /** Encabezado (`row`) con el que el pack abre sus paneles de cada destino. Se pide solo para los destinos en los que el pack emite paneles (G21). */
+  section(target: TargetOf<K>, dest: 'main' | 'logs'): Section;
   iam(target: TargetOf<K>): readonly IamNeed[];
   /** Puro: mismo input, mismos bytes. */
   render(target: TargetOf<K>, ctx: RenderCtx): readonly PanelSpec[];

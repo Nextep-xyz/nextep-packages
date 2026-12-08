@@ -1,5 +1,12 @@
 {
   "pack": "rds-instance@0.1.0",
+  "sections": {
+    "main": {
+      "kind": "Base de datos",
+      "what": "RDS",
+      "name": "shop-dev-db"
+    }
+  },
   "panels": [
     {
       "w": 12,

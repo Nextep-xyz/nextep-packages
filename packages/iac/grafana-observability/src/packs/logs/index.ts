@@ -11,6 +11,11 @@ export const logsPack: PanelPack<'logs'> = {
   appliesTo: 'logs',
   requires: ['Logs'],
   example: { kind: 'logs', label: 'Aplicacion', logGroups: ['/ecs/shop-erp-dev', '/ecs/shop-accounting-dev'] },
+  // Un log group no es carga de trabajo que el manifiesto deba declarar (los de Lambda se crean solos): este pack no exige cobertura (G25).
+  covers: null,
+  section(t) {
+    return { kind: 'Logs', what: t.label, name: t.logGroups.join(', ') };
+  },
   iam(t) {
     return t.logGroups.map((logGroup) => ({ kind: 'logs-query' as const, logGroup }));
   },

@@ -18,7 +18,68 @@
   "description": "Generado por @nextep/grafana-observability. Packs: ecs-service@0.1.0",
   "editable": false,
   "graphTooltip": 0,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Inicio",
+      "tooltip": "Shop · platform · dev",
+      "type": "link",
+      "url": "/d/shop-dev-platform?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "erp",
+      "tooltip": "Shop · shop-erp · dev",
+      "type": "link",
+      "url": "/d/shop-dev-erp?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "erp · logs",
+      "tooltip": "Shop · shop-erp · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-erp-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Accounting",
+      "tooltip": "Shop · Accounting · dev",
+      "type": "link",
+      "url": "/d/shop-dev-accounting?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Logs",
+      "tooltip": "Shop · platform · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    }
+  ],
   "refresh": "",
   "schemaVersion": 39,
   "tags": [
@@ -55,15 +116,28 @@
   },
   "timezone": "browser",
   "title": "Shop · Accounting · logs · dev",
-  "uid": "shop-dev-shop-accounting-logs",
+  "uid": "shop-dev-accounting-logs",
   "panels": [
     {
       "id": 1,
       "gridPos": {
-        "h": 14,
+        "h": 1,
         "w": 24,
         "x": 0,
         "y": 0
+      },
+      "type": "row",
+      "title": "Logs · /ecs/shop-accounting-dev",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 1
       },
       "type": "logs",
       "title": "Logs de Accounting ($filter)",
