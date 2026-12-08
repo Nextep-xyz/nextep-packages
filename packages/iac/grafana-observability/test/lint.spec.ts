@@ -52,6 +52,25 @@ describe('G2 en rojo', () => {
     expect(lint(d)).toMatch(/sin dimensiones/);
   });
 
+  it('una query sin modo explicito (el frontend la descarta y el panel dice "No data") falla nombrando el archivo', () => {
+    const d = get('platform');
+    const expr = searchTarget(d);
+    delete expr.metricEditorMode;
+    expect(lint(d)).toMatch(/dashboards\/culpable\.json: panel .* debe declarar "metricQueryType": 0 y "metricEditorMode": 1 \(expresion\)/);
+    expr.metricEditorMode = 0; // modo de metrica directa en una expresion: tambien es un error
+    expect(lint(d)).toMatch(/"metricEditorMode": 1 \(expresion\)/);
+    expr.metricEditorMode = 1;
+    expect(lint(d)).toBe('');
+
+    const erp = get('shop-erp');
+    const direct = erp.panels[0].targets[0];
+    delete direct.metricQueryType;
+    expect(lint(erp)).toMatch(/dashboards\/culpable\.json: panel .* debe declarar "metricQueryType": 0 y "metricEditorMode": 0 \(metrica directa\)/);
+    direct.metricQueryType = 0;
+    direct.metricEditorMode = 1;
+    expect(lint(erp)).toMatch(/"metricEditorMode": 0 \(metrica directa\)/);
+  });
+
   it('un log group que no es del manifiesto falla', () => {
     const d = get('shop-erp-logs');
     d.panels[0].targets[0].logGroups = [{ arn: '', name: '/ecs/otro' }];

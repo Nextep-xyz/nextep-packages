@@ -2,7 +2,7 @@
 
 Observabilidad **declarativa** sobre Grafana. El proyecto declara qué infraestructura tiene (servicios ECS, balanceador, base de datos, logs) y el paquete **genera**, de forma determinista, los dashboards de CloudWatch, el provisioning y el contexto de build de la imagen de Grafana. Nadie escribe ni copia un JSON de dashboard.
 
-> **Estado: `0.1.0`, sin publicar.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK) y el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen. El núcleo se importa sin cargar CDK; el construct pide `aws-cdk-lib` y `constructs`.
+> **Estado: `0.1.1`.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK) y el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen. El núcleo se importa sin cargar CDK; el construct pide `aws-cdk-lib` y `constructs`.
 
 ## Instalación
 
@@ -10,7 +10,7 @@ El paquete **no está en ningún registry de npm**: se distribuye como tarball a
 
 ```json
 "devDependencies": {
-  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.1.0/nextep-grafana-observability-0.1.0.tgz"
+  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.1.1/nextep-grafana-observability-0.1.1.tgz"
 }
 ```
 

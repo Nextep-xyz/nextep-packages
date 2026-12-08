@@ -57,7 +57,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "",
@@ -110,7 +113,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "",
@@ -124,7 +130,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "",
@@ -177,7 +186,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p99_raw",
@@ -192,7 +204,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p99",
@@ -206,7 +221,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p90_raw",
@@ -221,7 +239,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p90",
@@ -235,7 +256,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p50_raw",
@@ -250,7 +274,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "p50",
@@ -320,7 +347,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "",
@@ -334,7 +364,10 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/ApplicationELB",
+          "dimensions": {},
           "region": "us-east-2",
           "matchExact": false,
           "id": "",
@@ -387,6 +420,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "CPUUtilization",
           "dimensions": {
@@ -465,6 +500,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "CPUCreditBalance",
           "dimensions": {
@@ -485,6 +522,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "CPUCreditUsage",
           "dimensions": {
@@ -544,6 +583,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "DatabaseConnections",
           "dimensions": {
@@ -603,6 +644,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "FreeableMemory",
           "dimensions": {
@@ -663,6 +706,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "FreeStorageSpace",
           "dimensions": {
@@ -739,6 +784,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "ReadIOPS",
           "dimensions": {
@@ -759,6 +806,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "WriteIOPS",
           "dimensions": {
@@ -818,6 +867,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "ReadLatency",
           "dimensions": {
@@ -838,6 +889,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/RDS",
           "metricName": "WriteLatency",
           "dimensions": {

@@ -36,6 +36,9 @@ export function metric(q: MetricQuery): PanelBody {
     refId: q.refId,
     datasource: DATASOURCE,
     queryMode: 'Metrics',
+    // Modo explicito (Builder): sin `metricEditorMode` el frontend de Grafana no envia la query y el panel dice "No data" (lint G2).
+    metricQueryType: 0,
+    metricEditorMode: 0,
     namespace: q.namespace,
     metricName: q.metricName,
     dimensions: q.dimensions,
@@ -55,7 +58,12 @@ export function expr(q: ExpressionQuery): PanelBody {
     refId: q.refId,
     datasource: DATASOURCE,
     queryMode: 'Metrics',
+    // Modo explicito (Code): sin `metricEditorMode` el frontend de Grafana la toma por constructor sin metrica, no la envia y el panel
+    // dice "No data" (lint G2). `dimensions: {}` es la forma que el propio editor serializa para una expresion.
+    metricQueryType: 0,
+    metricEditorMode: 1,
     namespace: q.namespace,
+    dimensions: {},
     region: q.region,
     matchExact: false,
     id: q.id ?? '',

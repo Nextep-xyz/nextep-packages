@@ -101,6 +101,12 @@ export function lintDashboard(raw: string | Json, m: ObservabilityManifest, file
         continue;
       }
       const expression = typeof t.expression === 'string' ? t.expression : '';
+      // El frontend de Grafana descarta (no la envia, el panel dice "No data") una query de CloudWatch sin modo explicito: sin
+      // `metricEditorMode` la toma por constructor sin metrica. Expresion = Code (1); metrica directa = Builder (0); ambas `metricQueryType: 0`.
+      const wantMode = expression !== '' ? 1 : 0;
+      if (t.metricQueryType !== 0 || t.metricEditorMode !== wantMode) {
+        out.push(`${at}: debe declarar "metricQueryType": 0 y "metricEditorMode": ${wantMode} (${wantMode === 1 ? 'expresion' : 'metrica directa'}); sin ellos el frontend de Grafana la descarta y el panel muestra "No data" (es ${JSON.stringify({ metricQueryType: t.metricQueryType, metricEditorMode: t.metricEditorMode })})`);
+      }
       if (expression !== '') {
         for (const s of expression.matchAll(SEARCH)) {
           const term = s[1] ?? '';

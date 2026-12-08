@@ -57,6 +57,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/ECS",
           "metricName": "CPUUtilization",
           "dimensions": {
@@ -136,6 +138,8 @@
             "uid": "cloudwatch"
           },
           "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
           "namespace": "AWS/ECS",
           "metricName": "MemoryUtilization",
           "dimensions": {
