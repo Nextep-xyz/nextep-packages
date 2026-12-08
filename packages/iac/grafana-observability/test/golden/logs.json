@@ -1,5 +1,12 @@
 {
   "pack": "logs@0.1.0",
+  "sections": {
+    "logs": {
+      "kind": "Logs",
+      "what": "Aplicacion",
+      "name": "/ecs/shop-erp-dev, /ecs/shop-accounting-dev"
+    }
+  },
   "panels": [
     {
       "w": 24,

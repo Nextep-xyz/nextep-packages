@@ -2,7 +2,7 @@
 
 Observabilidad **declarativa** sobre Grafana. El proyecto declara qué infraestructura tiene (servicios ECS, balanceador, base de datos, logs) y el paquete **genera**, de forma determinista, los dashboards de CloudWatch, el provisioning y el contexto de build de la imagen de Grafana. Nadie escribe ni copia un JSON de dashboard.
 
-> **Estado: `0.1.1`.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK) y el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen. El núcleo se importa sin cargar CDK; el construct pide `aws-cdk-lib` y `constructs`.
+> **Estado: `0.2.0`.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK), el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen, y el subpath `/testing` con el gate de cobertura (`findUncovered`). El núcleo (manifiesto, packs, renderer) no usa CDK, pero el índice raíz reexporta el construct: importar `@nextep/grafana-observability` carga `aws-cdk-lib`, así que hay que tenerlo instalado aunque solo se renderice (deuda conocida, sin separar en un subpath todavía).
 
 ## Instalación
 
@@ -10,11 +10,11 @@ El paquete **no está en ningún registry de npm**: se distribuye como tarball a
 
 ```json
 "devDependencies": {
-  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.1.1/nextep-grafana-observability-0.1.1.tgz"
+  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.2.0/nextep-grafana-observability-0.2.0.tgz"
 }
 ```
 
-Sin dependencias de runtime para el núcleo. El construct requiere `aws-cdk-lib >=2.275.0 <3` y `constructs ^10` como *peer dependencies* (opcionales: quien solo renderiza no las instala). Node `>=22`.
+Sin dependencias de runtime para el núcleo. El construct requiere `aws-cdk-lib >=2.275.0 <3` y `constructs ^10` como *peer dependencies* (declaradas opcionales, pero hoy el índice raíz las necesita; ver Estado). Node `>=22`.
 
 ## Uso
 
@@ -51,7 +51,9 @@ const grafana = new GrafanaObservability(this, 'Grafana', {
   logRetention: RetentionDays.ONE_MONTH,              // obligatoria: sale de la fuente única del proyecto
   tags: { 'nextep:project': 'shop', 'nextep:environment': 'dev' },
 });
-grafana.kioskUrl;   // https://<host>/d/<platform>?orgId=1&kiosk&refresh=5m&_dash.hide…
+grafana.kioskUrl;   // https://<host>/d/<platform>?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true&refresh=5m
+grafana.browseUrl;  // https://<host>/d/<platform>?orgId=1  (con el menú de Grafana; solo con ingress alb-host)
+grafana.dashboards; // PublishedDashboard[]: { uid, title, section, url? } de cada dashboard del catálogo
 ```
 
 - **Una sola task** (`desiredCount 1`, `minHealthy 0`, `maxHealthy 100`): el estado es sqlite sobre EFS y dos escritores lo corrompen. Un deploy corta ~1 min.
@@ -65,14 +67,31 @@ grafana.kioskUrl;   // https://<host>/d/<platform>?orgId=1&kiosk&refresh=5m&_das
 
 ## Qué dibuja
 
-| Target | Pack | Dashboard |
-|---|---|---|
-| `ecs-service` | [`ecs-service`](src/packs/ecs-service/README.md) | `<project>-<stage>-<servicio>` (+ `…-<servicio>-logs`) |
-| `alb` | [`alb`](src/packs/alb/README.md) | `<project>-<stage>-platform` |
-| `rds-instance` | [`rds-instance`](src/packs/rds-instance/README.md) | `<project>-<stage>-platform` |
-| `logs` | [`logs`](src/packs/logs/README.md) | `<project>-<stage>-logs` |
+| Target | Pack | Dashboard | Sección (fila) |
+|---|---|---|---|
+| `ecs-service` | [`ecs-service`](src/packs/ecs-service/README.md) | `<project>-<stage>-<servicio>` (+ `…-<servicio>-logs`) | `Contenedor` (logs: `Logs`) |
+| `alb` | [`alb`](src/packs/alb/README.md) | `<project>-<stage>-platform` | `Balanceador` |
+| `rds-instance` | [`rds-instance`](src/packs/rds-instance/README.md) | `<project>-<stage>-platform` | `Base de datos` |
+| `logs` | [`logs`](src/packs/logs/README.md) | `<project>-<stage>-logs` | `Logs` |
 
-Los `uid` son deterministas y **estables**: URLs, favoritos e iframes los referencian. `platform` es el dashboard de inicio.
+Los `uid` son deterministas y **estables**: URLs, favoritos e iframes los referencian. El alcance de un servicio pierde el prefijo del proyecto (`shop-erp` → `shop-dev-erp`, no `shop-dev-shop-erp`); un nombre que igual lo repite, o que hace pasar el `uid` de 40 caracteres, falla el render nombrando el servicio (G23). `platform` es el dashboard de inicio.
+
+### Secciones
+
+Cada pack declara **una sección por target** (`section()`): una fila (`row`) con título `<Tipo> · <detalle>` que abre el bloque de paneles de ese recurso. `<Tipo>` sale de un catálogo cerrado (`SECTION_KINDS`: `Contenedor`, `Balanceador`, `Base de datos`, `Proxy de base de datos`, `Función`, `Funciones`, `API`, `Cola`, `Firewall`, `Correo`, `Logs`); un pack sin `section()` rompe el gate G21. Cuántos paneles caben en un dashboard lo acota G27 (máximo 40 queries de CloudWatch por dashboard: pasado ese tope el render falla, no degrada).
+
+### Navegación entre dashboards
+
+Cada dashboard lleva, en `links`, un enlace explícito (`type: 'link'`) a **todos los demás** del catálogo, con la URL kiosk ya armada y `keepTime: false`. No se usa `_dash.hideLinks`: medido con Grafana 13.1 en un iframe, con el flag no se pinta ningún enlace y sin él se pintan todos; y los enlaces por tag (`type: 'dashboards'`) pierden `kiosk` y los flags `_dash.hide*` al hacer clic, por eso los enlaces son explícitos y con la URL kiosk ya armada (G22). Etiquetas únicas por dashboard (el render falla si dos colisionan) y alcances reservados (`platform`, `logs`) que un servicio no puede tomar. El catálogo (`uid`, etiqueta, sección) sale en `RenderResult.catalog` y de ahí lo consume el construct.
+
+### `@nextep/grafana-observability/testing`
+
+`findUncovered(templates, targets, { exceptions, … })` es el gate de cobertura que antes copiaba cada proyecto: recorre las plantillas CloudFormation sintetizadas, descubre por tipo de recurso lo que **debería** estar observado y devuelve `{ subjects, problems }` con lo que el manifiesto no cubre. Cada pack declara qué cubre (`covers`: tipo de recurso, propiedad con el nombre y cómo leerlo del target). Las excepciones se declaran con motivo y caducidad. Falla si no encuentra sujetos: un gate sin sujetos pasa en verde y no prueba nada. Un recurso nuevo (p. ej. otra Lambda) que alguien olvida declarar en el manifiesto **rompe el build** nombrando el recurso.
+
+### Changelog
+
+- **0.2.0** — Secciones y navegación; `kioskUrl` sin `_dash.hideLinks`; `browseUrl` y `dashboards`; subpath `/testing` con `findUncovered`; G27 (tope de queries). **Cambio de `uid`**: el alcance de un servicio pierde el prefijo del proyecto (`<project>-<stage>-<project>-erp` → `<project>-<stage>-erp`). Las URL, favoritos e iframes que apunten a los `uid` anteriores dejan de resolver: se publica como versión menor (`0.x`) y el consumidor debe actualizar esas referencias al subir.
+- **0.1.1** — Los paneles de CloudWatch llevan `metricEditorMode` explícito (sin él el navegador descarta la query y el panel dice «No data»).
 
 ## Decisiones de diseño (y los guards que las hacen cumplir)
 
@@ -84,7 +103,8 @@ Los `uid` son deterministas y **estables**: URLs, favoritos e iframes los refere
 - **Determinismo** (G14): mismo manifiesto, mismos bytes; un golden por pack. Un cambio de pack es un diff de snapshot que se revisa.
 - **Imagen con versión exacta** (G10): `FROM grafana/grafana:<semver>` desde una sola constante; sin `latest`, sin `sed`, sin build args.
 - **Cada guard del construct verificado en rojo** (G4–G9, G13, G15–G17): los tests corren sobre el template sintetizado y se comprobaron rompiendo el construct a propósito.
-- **Todo pack descubierto por disco** (G18): una carpeta en `src/packs/` queda sujeta a los gates con solo aparecer (README, golden, `requires`, `iam()`, entrada en el catálogo).
+- **Todo pack descubierto por disco** (G18): una carpeta en `src/packs/` queda sujeta a los gates con solo aparecer (README, golden, `requires`, `iam()`, entrada en el catálogo, `section()` y `covers`: G21, G25).
+- **Navegación y secciones verificadas en un Grafana real** (G22): la prueba Docker abre los dashboards por la API y comprueba enlaces y filas.
 
 Los linters de G2, G3 y G10 (`lintDashboard`, `lintProvider`, `lintDockerfile`) son públicos: un dashboard escrito a mano pasa por las mismas reglas.
 

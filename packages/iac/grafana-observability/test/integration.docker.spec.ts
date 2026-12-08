@@ -3,7 +3,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { renderDashboards, writeImageDir } from '../src';
+import { kioskPath, renderDashboards, writeImageDir } from '../src';
 import { shopManifest } from './helpers';
 
 // Integracion local OPCIONAL (spec observability-l3 F1, tarea 6). Se activa con NEXTEP_DOCKER_TESTS=1 y necesita Docker: construye la imagen con el
@@ -71,6 +71,16 @@ suite('integracion con Grafana real (NEXTEP_DOCKER_TESTS=1)', () => {
 
     const logs = docker(['logs', name]).out;
     expect(logs.split('\n').filter((l) => /logger=provisioning\.dashboard/.test(l) && /level=error/.test(l))).toEqual([]);
+
+    // G22 contra un Grafana REAL: provisiono los `links` explicitos de cada dashboard, y cada uno apunta (con la URL de kiosco) a un dashboard que existe.
+    // El pintado en navegador (clic, `kiosk` conservado) se midio con Chrome headless en el spike S1 y NO se automatiza aqui: no hay navegador en el paquete.
+    const { catalog } = renderDashboards(m);
+    for (const e of catalog) {
+      const dash = ((await (await fetch(`${base}/api/dashboards/uid/${e.uid}`, { headers: auth })).json()) as { dashboard: { links: { url: string }[]; panels: { type: string }[]; tags: string[] } }).dashboard;
+      expect({ uid: e.uid, links: dash.links.map((l) => l.url) }).toEqual({ uid: e.uid, links: catalog.filter((x) => x.uid !== e.uid).map((x) => kioskPath(x.uid)) });
+      for (const l of dash.links) expect(uids).toContain(/\/d\/([^?]+)/.exec(l.url)?.[1]);
+      expect({ uid: e.uid, firstPanel: dash.panels[0]?.type, tag: dash.tags.includes('nextep-obs') }).toEqual({ uid: e.uid, firstPanel: 'row', tag: true }); // G21
+    }
 
     // Provisionado y de solo lectura.
     const one = (await (await fetch(`${base}/api/dashboards/uid/shop-dev-platform`, { headers: auth })).json()) as { meta: { provisioned: boolean; canSave: boolean }; dashboard: { refresh: string } };

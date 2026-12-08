@@ -18,7 +18,68 @@
   "description": "Generado por @nextep/grafana-observability. Packs: alb@0.1.0, rds-instance@0.1.0",
   "editable": false,
   "graphTooltip": 0,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "erp",
+      "tooltip": "Shop · shop-erp · dev",
+      "type": "link",
+      "url": "/d/shop-dev-erp?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "erp · logs",
+      "tooltip": "Shop · shop-erp · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-erp-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Accounting",
+      "tooltip": "Shop · Accounting · dev",
+      "type": "link",
+      "url": "/d/shop-dev-accounting?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Accounting · logs",
+      "tooltip": "Shop · Accounting · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-accounting-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Logs",
+      "tooltip": "Shop · platform · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    }
+  ],
   "refresh": "5m",
   "schemaVersion": 39,
   "tags": [
@@ -38,10 +99,23 @@
     {
       "id": 1,
       "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "type": "row",
+      "title": "Balanceador · ALB shop-dev",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "type": "timeseries",
       "title": "Peticiones",
@@ -92,12 +166,12 @@
       }
     },
     {
-      "id": 2,
+      "id": 3,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 0
+        "y": 1
       },
       "type": "timeseries",
       "title": "Errores 5xx",
@@ -165,12 +239,12 @@
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 9
       },
       "type": "timeseries",
       "title": "Latencia p50-p99 (s)",
@@ -326,12 +400,12 @@
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 8
+        "y": 9
       },
       "type": "timeseries",
       "title": "Hosts sanos y no sanos",
@@ -399,12 +473,25 @@
       }
     },
     {
-      "id": 5,
+      "id": 6,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "type": "row",
+      "title": "Base de datos · RDS shop-dev-db",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 7,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 18
       },
       "type": "timeseries",
       "title": "CPU (%)",
@@ -479,12 +566,12 @@
       }
     },
     {
-      "id": 6,
+      "id": 8,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 18
       },
       "type": "timeseries",
       "title": "Creditos de CPU",
@@ -562,12 +649,12 @@
       }
     },
     {
-      "id": 7,
+      "id": 9,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 24
+        "y": 26
       },
       "type": "timeseries",
       "title": "Conexiones",
@@ -623,12 +710,12 @@
       }
     },
     {
-      "id": 8,
+      "id": 10,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 26
       },
       "type": "timeseries",
       "title": "Memoria libre",
@@ -685,12 +772,12 @@
       }
     },
     {
-      "id": 9,
+      "id": 11,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 32
+        "y": 34
       },
       "type": "timeseries",
       "title": "Almacenamiento libre",
@@ -763,12 +850,12 @@
       }
     },
     {
-      "id": 10,
+      "id": 12,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 32
+        "y": 34
       },
       "type": "timeseries",
       "title": "IOPS",
@@ -846,12 +933,12 @@
       }
     },
     {
-      "id": 11,
+      "id": 13,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 40
+        "y": 42
       },
       "type": "timeseries",
       "title": "Latencia de disco (s)",

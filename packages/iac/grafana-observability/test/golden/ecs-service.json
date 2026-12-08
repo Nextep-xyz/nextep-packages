@@ -1,5 +1,16 @@
 {
   "pack": "ecs-service@0.1.0",
+  "sections": {
+    "logs": {
+      "kind": "Logs",
+      "name": "/ecs/shop-erp-dev"
+    },
+    "main": {
+      "kind": "Contenedor",
+      "what": "ECS Fargate",
+      "name": "shop-erp"
+    }
+  },
   "panels": [
     {
       "w": 12,

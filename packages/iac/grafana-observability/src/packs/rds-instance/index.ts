@@ -14,6 +14,10 @@ export const rdsInstancePack: PanelPack<'rds-instance'> = {
   appliesTo: 'rds-instance',
   requires: [RDS],
   example: { kind: 'rds-instance', instanceIdentifier: 'shop-dev-db', burstable: true },
+  covers: { resourceType: 'AWS::RDS::DBInstance', nameProperty: 'DBInstanceIdentifier', name: (t) => t.instanceIdentifier },
+  section(t) {
+    return { kind: 'Base de datos', what: 'RDS', name: t.instanceIdentifier };
+  },
   iam() {
     return [{ kind: 'cloudwatch-metrics-read' }];
   },

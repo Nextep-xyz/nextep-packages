@@ -12,22 +12,24 @@ import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
-import { DEFAULT_REFRESH } from '../constants';
+import { OBSERVABILITY_METADATA_KEY } from '../constants';
+import { browseUrl, kioskUrl } from '../navigation';
 import { writeImageDir } from '../image';
-import { iamNeeds, renderDashboards } from '../render';
+import { CatalogEntry, iamNeeds, renderDashboards } from '../render';
+import { kioskPath } from '../navigation';
 import { RequiredTelemetry } from '../types';
 import { assertValidManifest } from '../render';
 import { ECS_TASKS_PRINCIPAL, statementsFor } from './iam';
 import { GrafanaObservabilityProps } from './props';
 import { validateProps } from './validation';
 
-/** Clave de `Metadata` del servicio ECS que lee la regla NX-OBS-001: no adivina "que es un Grafana" por el nombre del contenedor. */
-export const OBSERVABILITY_METADATA_KEY = 'nextep:observability';
-
 const PORT = 3000;
 /** Grafana corre como uid/gid 472 en la imagen oficial: el access point de EFS lo fija. */
 const GRAFANA_UID = '472';
 const DATA_PATH = '/var/lib/grafana';
+
+/** Un dashboard del catalogo con su URL absoluta (solo con ingress `alb-host`): kiosco limpio con acceso `kiosk`; con `login`, el dashboard normal. */
+export type PublishedDashboard = CatalogEntry & { readonly url?: string };
 
 /**
  * Grafana en Fargate con los dashboards generados desde el manifiesto del proyecto. Una sola task a proposito: el estado es sqlite sobre EFS y dos
@@ -44,8 +46,15 @@ export class GrafanaObservability extends Construct {
   public readonly adminSecretArn: string;
   /** URL base de Grafana (`https://<host>`); indefinida con `ingress: none` o `alb-path`. */
   public readonly url?: string;
-  /** Lo que se abre en la pantalla: dashboard `platform` en modo kiosco limpio. Solo con acceso `kiosk` y `alb-host`. */
+  /**
+   * Lo que se abre en la pantalla: dashboard `platform` en modo kiosco limpio, con los links de navegacion visibles (sin `_dash.hideLinks`).
+   * Solo con acceso `kiosk` y `alb-host`. El proyecto la publica por SSM y su FE la LEE: ningun FE construye esta URL.
+   */
   public readonly kioskUrl?: string;
+  /** Lo mismo, sin kiosco: Grafana con su menu y su cabecera (segunda superficie, navegable). Solo con `alb-host`. */
+  public readonly browseUrl?: string;
+  /** Catalogo de dashboards generados, en el orden del manifiesto (`platform` primero), con su URL absoluta cuando hay `alb-host`. */
+  public readonly dashboards: readonly PublishedDashboard[];
   /** `uid` del dashboard de inicio. */
   public readonly platformUid: string;
   /** Si algun panel renderizado lee Container Insights (G11: debe coincidir con el cluster del proyecto). */
@@ -67,6 +76,7 @@ export class GrafanaObservability extends Construct {
 
     const rendered = renderDashboards(manifest);
     this.platformUid = rendered.platformUid;
+    this.dashboards = rendered.catalog;
     this.requiredTelemetry = rendered.requiredTelemetry;
 
     // --- Contexto de build de la imagen (D3): dashboards y provisioning dentro de la imagen, nunca en EFS ---
@@ -230,9 +240,11 @@ export class GrafanaObservability extends Construct {
       if (ingress.kind === 'alb-host') {
         new route53.ARecord(this, 'DnsRecord', { zone: ingress.hostedZone, recordName: ingress.hostname, target: route53.RecordTarget.fromAlias(new route53Targets.LoadBalancerTarget(ingress.loadBalancer)) });
         this.url = `https://${ingress.hostname}`;
+        this.browseUrl = browseUrl(this.url, rendered.platformUid);
+        this.dashboards = rendered.catalog.map((e) => ({ ...e, url: access.mode === 'kiosk' ? `${this.url}${kioskPath(e.uid)}` : browseUrl(this.url!, e.uid) }));
         if (access.mode === 'kiosk') {
-          // Sin los `_dash.*` el kiosco de Grafana 13.1 deja visible el selector de tiempo (spike S3).
-          this.kioskUrl = `${this.url}/d/${rendered.platformUid}?orgId=1&kiosk&refresh=${DEFAULT_REFRESH}&_dash.hideTimePicker=true&_dash.hideVariables=true&_dash.hideLinks=true`;
+          // Sin los `_dash.*` el kiosco de Grafana 13.1 deja visible el selector de tiempo (spike S3); sin `_dash.hideLinks` se pintan los links de navegacion (S1).
+          this.kioskUrl = kioskUrl(this.url, rendered.platformUid);
         }
       }
     }

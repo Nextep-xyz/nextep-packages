@@ -10,9 +10,16 @@ const get = (uid: string): Record<string, any> => JSON.parse(rendered.get(`dashb
 const FILE = 'dashboards/culpable.json';
 const lint = (d: unknown): string => lintDashboard(JSON.stringify(d), m, FILE).join('\n');
 
+/** Primer panel con queries (el primero de un dashboard es un `row` de seccion, G21). */
+function firstQueried(d: Record<string, any>): Record<string, any> {
+  const p = d.panels.find((x: Record<string, any>) => Array.isArray(x.targets));
+  if (!p) throw new Error('el dashboard de prueba no tiene paneles con queries');
+  return p;
+}
+
 /** Primera query con `SEARCH` del dashboard dado. */
 function searchTarget(d: Record<string, any>): Record<string, any> {
-  for (const p of d.panels) for (const t of p.targets) if (String(t.expression).includes('SEARCH(')) return t;
+  for (const p of d.panels) for (const t of p.targets ?? []) if (String(t.expression).includes('SEARCH(')) return t;
   throw new Error('el dashboard de prueba no tiene SEARCH');
 }
 
@@ -38,8 +45,8 @@ describe('G2 en rojo', () => {
   });
 
   it('una dimension que no es del manifiesto, o sin matchExact, o un comodin, falla', () => {
-    const d = get('shop-erp');
-    const t = d.panels[0].targets[0];
+    const d = get('erp');
+    const t = firstQueried(d).targets[0];
     t.dimensions.ServiceName = 'otro-servicio';
     expect(lint(d)).toMatch(/dimension ServiceName="otro-servicio" no es un nombre exacto del manifiesto/);
     t.dimensions.ServiceName = '*';
@@ -62,8 +69,8 @@ describe('G2 en rojo', () => {
     expr.metricEditorMode = 1;
     expect(lint(d)).toBe('');
 
-    const erp = get('shop-erp');
-    const direct = erp.panels[0].targets[0];
+    const erp = get('erp');
+    const direct = firstQueried(erp).targets[0];
     delete direct.metricQueryType;
     expect(lint(erp)).toMatch(/dashboards\/culpable\.json: panel .* debe declarar "metricQueryType": 0 y "metricEditorMode": 0 \(metrica directa\)/);
     direct.metricQueryType = 0;
@@ -72,14 +79,14 @@ describe('G2 en rojo', () => {
   });
 
   it('un log group que no es del manifiesto falla', () => {
-    const d = get('shop-erp-logs');
-    d.panels[0].targets[0].logGroups = [{ arn: '', name: '/ecs/otro' }];
+    const d = get('erp-logs');
+    firstQueried(d).targets[0].logGroups = [{ arn: '', name: '/ecs/otro' }];
     expect(lint(d)).toMatch(/el log group "\/ecs\/otro" no esta en el manifiesto/);
   });
 
   it('una variable de dashboard no permitida falla', () => {
-    const d = get('shop-erp-logs');
-    d.panels[0].targets[0].expression += ' | filter @message like /$secreto/';
+    const d = get('erp-logs');
+    firstQueried(d).targets[0].expression += ' | filter @message like /$secreto/';
     expect(lint(d)).toMatch(/variable \$secreto no permitida/);
   });
 });
@@ -100,7 +107,7 @@ describe('G3 en rojo', () => {
   });
 
   it('un dashboard con logs que autorefresca, o con rango largo, falla', () => {
-    const d = get('shop-erp-logs');
+    const d = get('erp-logs');
     d.refresh = '5m';
     expect(lint(d)).toMatch(/no autorefresca/);
     d.refresh = '';
@@ -110,7 +117,7 @@ describe('G3 en rojo', () => {
 
   it('un panel de logs metido en el dashboard principal (que autorefresca) falla', () => {
     const main = get('platform');
-    main.panels.push(get('logs').panels[0]);
+    main.panels.push(firstQueried(get('logs')));
     expect(lint(main)).toMatch(/no autorefresca/);
   });
 

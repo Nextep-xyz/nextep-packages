@@ -23,10 +23,10 @@ describe('renderDashboards', () => {
     const r = renderDashboards(shopManifest({ containerInsights: true }));
     expect([...r.dashboards.keys()]).toEqual([
       'dashboards/shop-dev-platform.json',
-      'dashboards/shop-dev-shop-erp.json',
-      'dashboards/shop-dev-shop-erp-logs.json',
-      'dashboards/shop-dev-shop-accounting.json',
-      'dashboards/shop-dev-shop-accounting-logs.json',
+      'dashboards/shop-dev-erp.json',
+      'dashboards/shop-dev-erp-logs.json',
+      'dashboards/shop-dev-accounting.json',
+      'dashboards/shop-dev-accounting-logs.json',
       'dashboards/shop-dev-logs.json',
     ]);
     expect(r.platformUid).toBe('shop-dev-platform');
@@ -62,10 +62,10 @@ describe('renderDashboards', () => {
 
   it('sin targetGroupName el servicio omite latencia y 5xx; sin logGroup no hay dashboard de logs', () => {
     const r = renderDashboards(shopManifest());
-    const acc = JSON.parse(r.dashboards.get('dashboards/shop-dev-shop-accounting.json') as string);
-    expect(acc.panels.map((p: { title: string }) => p.title)).toEqual(['CPU (%)', 'Memoria (%)']);
+    const acc = JSON.parse(r.dashboards.get('dashboards/shop-dev-accounting.json') as string);
+    expect(acc.panels.map((p: { title: string }) => p.title)).toEqual(['Contenedor · ECS Fargate shop-accounting', 'CPU (%)', 'Memoria (%)']);
     const only = renderDashboards(shopManifest({ targets: [{ kind: 'ecs-service', cluster: 'shop-dev', service: 'shop-erp' }, { kind: 'alb', loadBalancerName: 'shop-dev' }] }));
-    expect([...only.dashboards.keys()].some((k) => k.endsWith('shop-erp-logs.json'))).toBe(false);
+    expect([...only.dashboards.keys()].some((k) => k.endsWith('erp-logs.json'))).toBe(false);
   });
 
   it('burstable agrega los creditos de CPU y solo entonces', () => {

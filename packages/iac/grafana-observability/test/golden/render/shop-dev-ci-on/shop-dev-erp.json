@@ -18,7 +18,68 @@
   "description": "Generado por @nextep/grafana-observability. Packs: ecs-service@0.1.0",
   "editable": false,
   "graphTooltip": 0,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Inicio",
+      "tooltip": "Shop · platform · dev",
+      "type": "link",
+      "url": "/d/shop-dev-platform?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "erp · logs",
+      "tooltip": "Shop · shop-erp · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-erp-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Accounting",
+      "tooltip": "Shop · Accounting · dev",
+      "type": "link",
+      "url": "/d/shop-dev-accounting?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Accounting · logs",
+      "tooltip": "Shop · Accounting · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-accounting-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Logs",
+      "tooltip": "Shop · platform · logs · dev",
+      "type": "link",
+      "url": "/d/shop-dev-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+    }
+  ],
   "refresh": "5m",
   "schemaVersion": 39,
   "tags": [
@@ -33,15 +94,28 @@
   },
   "timezone": "browser",
   "title": "Shop · shop-erp · dev",
-  "uid": "shop-dev-shop-erp",
+  "uid": "shop-dev-erp",
   "panels": [
     {
       "id": 1,
       "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "type": "row",
+      "title": "Contenedor · ECS Fargate shop-erp",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "type": "timeseries",
       "title": "CPU (%)",
@@ -117,12 +191,12 @@
       }
     },
     {
-      "id": 2,
+      "id": 3,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 0
+        "y": 1
       },
       "type": "timeseries",
       "title": "Memoria (%)",
@@ -198,12 +272,97 @@
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 9
+      },
+      "type": "timeseries",
+      "title": "Tareas: corriendo vs deseadas",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "ECS/ContainerInsights",
+          "metricName": "RunningTaskCount",
+          "dimensions": {
+            "ClusterName": "shop-dev",
+            "ServiceName": "shop-erp"
+          },
+          "statistic": "Maximum",
+          "period": "60",
+          "region": "us-east-2",
+          "matchExact": true,
+          "id": "",
+          "expression": "",
+          "label": "Corriendo"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "ECS/ContainerInsights",
+          "metricName": "DesiredTaskCount",
+          "dimensions": {
+            "ClusterName": "shop-dev",
+            "ServiceName": "shop-erp"
+          },
+          "statistic": "Maximum",
+          "period": "60",
+          "region": "us-east-2",
+          "matchExact": true,
+          "id": "",
+          "expression": "",
+          "label": "Deseadas"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
       },
       "type": "timeseries",
       "title": "Latencia p50-p99 (s)",
@@ -437,12 +596,12 @@
       }
     },
     {
-      "id": 4,
+      "id": 6,
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 8
+        "x": 0,
+        "y": 17
       },
       "type": "timeseries",
       "title": "Peticiones y 5xx del servicio",

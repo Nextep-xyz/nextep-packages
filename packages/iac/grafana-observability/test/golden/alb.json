@@ -1,5 +1,12 @@
 {
   "pack": "alb@0.1.0",
+  "sections": {
+    "main": {
+      "kind": "Balanceador",
+      "what": "ALB",
+      "name": "shop-dev"
+    }
+  },
   "panels": [
     {
       "w": 12,

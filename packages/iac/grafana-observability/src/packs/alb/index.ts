@@ -14,6 +14,10 @@ export const albPack: PanelPack<'alb'> = {
   appliesTo: 'alb',
   requires: ['AWS/ApplicationELB'],
   example: { kind: 'alb', loadBalancerName: 'shop-dev' },
+  covers: { resourceType: 'AWS::ElasticLoadBalancingV2::LoadBalancer', nameProperty: 'Name', name: (t) => t.loadBalancerName },
+  section(t) {
+    return { kind: 'Balanceador', what: 'ALB', name: t.loadBalancerName };
+  },
   iam() {
     return [{ kind: 'cloudwatch-metrics-read' }];
   },
