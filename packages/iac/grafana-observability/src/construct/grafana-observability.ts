@@ -241,7 +241,7 @@ export class GrafanaObservability extends Construct {
         new route53.ARecord(this, 'DnsRecord', { zone: ingress.hostedZone, recordName: ingress.hostname, target: route53.RecordTarget.fromAlias(new route53Targets.LoadBalancerTarget(ingress.loadBalancer)) });
         this.url = `https://${ingress.hostname}`;
         this.browseUrl = browseUrl(this.url, rendered.platformUid);
-        this.dashboards = rendered.catalog.map((e) => ({ ...e, url: access.mode === 'kiosk' ? `${this.url}${kioskPath(e.uid)}` : browseUrl(this.url!, e.uid) }));
+        this.dashboards = rendered.catalog.map((e) => ({ ...e, url: access.mode === 'kiosk' ? `${this.url}${kioskPath(e.uid, e.dest)}` : browseUrl(this.url!, e.uid) }));
         if (access.mode === 'kiosk') {
           // Sin los `_dash.*` el kiosco de Grafana 13.1 deja visible el selector de tiempo (spike S3); sin `_dash.hideLinks` se pintan los links de navegacion (S1).
           this.kioskUrl = kioskUrl(this.url, rendered.platformUid);

@@ -163,7 +163,12 @@ describe('G7 · ingress', () => {
     expect(grafana.kioskUrl).not.toContain('hideLinks'); // G22: con ese flag Grafana no pinta los links de navegacion
     expect(grafana.browseUrl).toBe(`https://${HOSTNAME}/d/${grafana.platformUid}?orgId=1`);
     expect(grafana.dashboards.map((d) => d.uid)).toEqual(['shop-dev-platform', 'shop-dev-erp', 'shop-dev-erp-logs', 'shop-dev-accounting', 'shop-dev-accounting-logs', 'shop-dev-logs']);
-    for (const d of grafana.dashboards) expect(d.url).toBe(`https://${HOSTNAME}/d/${d.uid}?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true`);
+    for (const d of grafana.dashboards) {
+      // Los dashboards de logs conservan la barra de variables: ahi esta el buscador (`filter`).
+      const flags = d.dest === 'logs' ? '_dash.hideTimePicker=true' : '_dash.hideTimePicker=true&_dash.hideVariables=true';
+      expect(d.url).toBe(`https://${HOSTNAME}/d/${d.uid}?orgId=1&kiosk&${flags}`);
+    }
+    expect(grafana.dashboards.filter((d) => d.dest === 'logs').length).toBeGreaterThan(0); // el bucle de arriba no puede pasar en vacio
   });
 
   it('alb-host + login: sin kioskUrl; browseUrl y las URL del catalogo son el dashboard normal (con el menu de Grafana)', () => {

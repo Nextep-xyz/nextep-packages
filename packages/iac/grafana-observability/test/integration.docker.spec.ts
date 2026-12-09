@@ -77,7 +77,7 @@ suite('integracion con Grafana real (NEXTEP_DOCKER_TESTS=1)', () => {
     const { catalog } = renderDashboards(m);
     for (const e of catalog) {
       const dash = ((await (await fetch(`${base}/api/dashboards/uid/${e.uid}`, { headers: auth })).json()) as { dashboard: { links: { url: string }[]; panels: { type: string }[]; tags: string[] } }).dashboard;
-      expect({ uid: e.uid, links: dash.links.map((l) => l.url) }).toEqual({ uid: e.uid, links: catalog.filter((x) => x.uid !== e.uid).map((x) => kioskPath(x.uid)) });
+      expect({ uid: e.uid, links: dash.links.map((l) => l.url) }).toEqual({ uid: e.uid, links: catalog.filter((x) => x.uid !== e.uid).map((x) => kioskPath(x.uid, x.dest)) });
       for (const l of dash.links) expect(uids).toContain(/\/d\/([^?]+)/.exec(l.url)?.[1]);
       expect({ uid: e.uid, firstPanel: dash.panels[0]?.type, tag: dash.tags.includes('nextep-obs') }).toEqual({ uid: e.uid, firstPanel: 'row', tag: true }); // G21
     }
