@@ -2,7 +2,7 @@
 
 Observabilidad **declarativa** sobre Grafana. El proyecto declara qué infraestructura tiene (servicios ECS, balanceador, base de datos, logs) y el paquete **genera**, de forma determinista, los dashboards de CloudWatch, el provisioning y el contexto de build de la imagen de Grafana. Nadie escribe ni copia un JSON de dashboard.
 
-> **Estado: `0.2.0`.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK), el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen, y el subpath `/testing` con el gate de cobertura (`findUncovered`). El núcleo (manifiesto, packs, renderer) no usa CDK, pero el índice raíz reexporta el construct: importar `@nextep/grafana-observability` carga `aws-cdk-lib`, así que hay que tenerlo instalado aunque solo se renderice (deuda conocida, sin separar en un subpath todavía).
+> **Estado: `0.2.1`.** Trae el núcleo puro (manifiesto, *panel packs*, renderer; sin CDK), el construct `GrafanaObservability`, que instala Grafana en Fargate con esos dashboards horneados en la imagen, y el subpath `/testing` con el gate de cobertura (`findUncovered`). El núcleo (manifiesto, packs, renderer) no usa CDK, pero el índice raíz reexporta el construct: importar `@nextep/grafana-observability` carga `aws-cdk-lib`, así que hay que tenerlo instalado aunque solo se renderice (deuda conocida, sin separar en un subpath todavía).
 
 ## Instalación
 
@@ -10,7 +10,7 @@ El paquete **no está en ningún registry de npm**: se distribuye como tarball a
 
 ```json
 "devDependencies": {
-  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.2.0/nextep-grafana-observability-0.2.0.tgz"
+  "@nextep/grafana-observability": "https://github.com/<org>/nextep-packages/releases/download/grafana-observability-v0.2.1/nextep-grafana-observability-0.2.1.tgz"
 }
 ```
 
@@ -90,6 +90,7 @@ Cada dashboard lleva, en `links`, un enlace explícito (`type: 'link'`) a **todo
 
 ### Changelog
 
+- **0.2.1** — Los dashboards de logs (y los links hacia ellos) dejan visible la barra de variables en kiosco: ahi vive el buscador `filter`. El selector de tiempo sigue oculto. Nuevo `kioskPath(uid, dest)` y `KIOSK_LOGS_FLAGS`.
 - **0.2.0** — Secciones y navegación; `kioskUrl` sin `_dash.hideLinks`; `browseUrl` y `dashboards`; subpath `/testing` con `findUncovered`; G27 (tope de queries). **Cambio de `uid`**: el alcance de un servicio pierde el prefijo del proyecto (`<project>-<stage>-<project>-erp` → `<project>-<stage>-erp`). Las URL, favoritos e iframes que apunten a los `uid` anteriores dejan de resolver: se publica como versión menor (`0.x`) y el consumidor debe actualizar esas referencias al subir.
 - **0.1.1** — Los paneles de CloudWatch llevan `metricEditorMode` explícito (sin él el navegador descarta la query y el panel dice «No data»).
 

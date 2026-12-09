@@ -53,7 +53,7 @@
       "title": "erp · logs",
       "tooltip": "Shop · shop-erp · logs · dev",
       "type": "link",
-      "url": "/d/shop-dev-erp-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+      "url": "/d/shop-dev-erp-logs?orgId=1&kiosk&_dash.hideTimePicker=true"
     },
     {
       "asDropdown": false,
@@ -77,7 +77,7 @@
       "title": "Logs",
       "tooltip": "Shop · platform · logs · dev",
       "type": "link",
-      "url": "/d/shop-dev-logs?orgId=1&kiosk&_dash.hideTimePicker=true&_dash.hideVariables=true"
+      "url": "/d/shop-dev-logs?orgId=1&kiosk&_dash.hideTimePicker=true"
     }
   ],
   "refresh": "",

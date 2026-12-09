@@ -210,7 +210,7 @@ export function lintNavigation(raw: string | Json, catalog: readonly NavEntry[],
   const uid = typeof d.uid === 'string' ? d.uid : '';
   if (!catalog.some((e) => e.uid === uid)) out.push(`${file}: el uid ${JSON.stringify(uid)} no esta en el catalogo`);
   const links = Array.isArray(d.links) ? d.links.filter(isObj) : [];
-  const want = new Map(catalog.filter((e) => e.uid !== uid).map((e) => [kioskPath(e.uid), e]));
+  const want = new Map(catalog.filter((e) => e.uid !== uid).map((e) => [kioskPath(e.uid, e.dest), e]));
   const seen = new Set<string>();
   for (const l of links) {
     const url = typeof l.url === 'string' ? l.url : '';

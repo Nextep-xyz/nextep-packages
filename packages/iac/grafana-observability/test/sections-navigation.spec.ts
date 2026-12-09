@@ -72,7 +72,7 @@ describe('G22 en rojo: navegacion', () => {
   it('el dashboard real cumple (control): un link por cada OTRO dashboard, URL de kiosco, sin hideLinks', () => {
     for (const [file, json] of r.dashboards) expect(lintNavigation(json, r.catalog, file)).toEqual([]);
     const d = get('platform');
-    expect(d.links.map((l: { url: string }) => l.url)).toEqual(r.catalog.filter((e) => e.uid !== 'shop-dev-platform').map((e) => kioskPath(e.uid)));
+    expect(d.links.map((l: { url: string }) => l.url)).toEqual(r.catalog.filter((e) => e.uid !== 'shop-dev-platform').map((e) => kioskPath(e.uid, e.dest)));
     expect(JSON.stringify([...r.dashboards.values()])).not.toContain('hideLinks');
   });
 
@@ -92,6 +92,26 @@ describe('G22 en rojo: navegacion', () => {
     const d = get('erp');
     d.links[0].url += '&_dash.hideLinks=true';
     expect(nav(d)).toMatch(/culpable\.json: lleva "_dash\.hideLinks"/);
+  });
+
+  it('el buscador de logs es visible: todo dashboard de logs lleva la variable `filter` y NINGUN link a el oculta las variables', () => {
+    const logs = r.catalog.filter((e) => e.dest === 'logs');
+    expect(logs.length).toBeGreaterThan(0); // un gate que no encuentra sujetos pasa en verde sin probar nada
+    for (const e of logs) {
+      const d = JSON.parse(r.dashboards.get(`dashboards/${e.uid}.json`)!);
+      expect(d.templating.list.map((v: { name: string; type: string }) => `${v.name}:${v.type}`)).toContain('filter:textbox');
+      for (const [file, json] of r.dashboards) {
+        for (const l of JSON.parse(json).links) if (l.url.startsWith(`/d/${e.uid}?`)) expect({ file, url: l.url }).toEqual({ file, url: kioskPath(e.uid, 'logs') });
+      }
+    }
+  });
+
+  it('un link a un dashboard de logs que oculta las variables falla: el buscador quedaria invisible', () => {
+    const d = get('erp');
+    const logsEntry = r.catalog.find((e) => e.dest === 'logs' && d.links.some((l: { url: string }) => l.url.startsWith(`/d/${e.uid}?`)))!;
+    const link = d.links.find((l: { url: string }) => l.url.startsWith(`/d/${logsEntry.uid}?`))!;
+    link.url = kioskPath(logsEntry.uid, 'main');
+    expect(nav(d)).toMatch(/culpable\.json: el link .* apunta a .*hideVariables.*que no es el kiosco de otro dashboard del catalogo/);
   });
 
   it('un link por tag (type "dashboards") falla: pierde `kiosk` al saltar (S1)', () => {

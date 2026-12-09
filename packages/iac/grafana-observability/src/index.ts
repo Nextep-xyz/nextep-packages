@@ -3,7 +3,7 @@ export * from './types';
 export { validateManifest, dashboardUid, scopeOf, uidScope } from './validation';
 export { renderDashboards, iamNeeds, assertValidManifest, sectionTitle } from './render';
 export type { RenderResult, CatalogEntry } from './render';
-export { kioskPath, kioskUrl, browseUrl, navigationLinks, KIOSK_FLAGS } from './navigation';
+export { kioskPath, kioskUrl, browseUrl, navigationLinks, KIOSK_FLAGS, KIOSK_LOGS_FLAGS, kioskFlags } from './navigation';
 export type { NavEntry } from './navigation';
 export { renderImage, writeImageDir, dockerfile, datasourceYaml, providerYaml } from './image';
 export { lintDashboard, lintProvider, lintDockerfile, lintSections, lintNavigation, allowedFromManifest } from './lint';
