@@ -2,6 +2,20 @@
 
 Toolkit para escribir **gates de invariantes** que no se pueden olvidar.
 
+## Instalación
+
+El paquete **no está en ningún registry de npm**: se distribuye como tarball adjunto a un Release de GitHub. Se instala por URL, con la versión exacta, sin credenciales:
+
+```json
+"devDependencies": {
+  "@nextep/gates": "https://github.com/<org>/nextep-packages/releases/download/gates-v0.1.1/nextep-gates-0.1.1.tgz"
+}
+```
+
+El lockfile fija el hash del tarball. Versión exacta siempre.
+
+## Qué hace
+
 La idea: una regla de arquitectura que vive en prosa se incumple en silencio. Aquí se vuelve un test que bloquea el build, con tres piezas.
 
 | Pieza | Qué resuelve |
